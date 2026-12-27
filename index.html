@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DYOR/QC Trend Scanner (1D &amp; 1W) — v5.7</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            bgbase: '#0b0f14',
+            cardbg: '#131a22',
+            cardhover: '#19222d',
+            borderdim: '#1f2a37'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #0b0f14; color: #e5e7eb; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f14; }
+    ::-webkit-scrollbar-thumb { background: #263445; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #374a60; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @keyframes pulse-soft { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    .animate-pulse-soft { animation: pulse-soft 1.4s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+  </style>
+</head>
+<body class="bg-bgbase text-zinc-100 font-sans antialiased min-h-screen selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <div class="max-w-[1480px] mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-20">
+
+    <!-- Header -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-5">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+          <svg class="w-5 h-5 text-bgbase" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-5m5 0v5" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white leading-tight">
+            DYOR/QC Trend Scanner <span class="text-emerald-400">(1D &amp; 1W)</span>
+            <span class="ml-1.5 align-middle text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">v5.7</span>
+          </h1>
+          <p class="text-[11px] sm:text-xs text-zinc-400">
+            Regime Filter (Exclude Bearish) &bull; Referensi SL -12% &bull; Bullish Order Block (OB) &bull; Trendscore 6 Pilar &bull; Trigger Breakout
+          </p>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="selfTestBtn" onclick="runSelfTest()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cardbg hover:bg-cardhover border border-borderdim text-xs font-semibold text-sky-300 transition-all cursor-pointer" title="Jalankan verifikasi deterministik semua indikator">
+          <span>Self-Test</span>
+        </button>
+
+        <button id="strictModeBtn" onclick="toggleStrictMode()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-cardbg hover:bg-cardhover border border-borderdim text-xs font-semibold text-zinc-200 transition-all cursor-pointer" title="Jika aktif, data dengan DATA_WARNING (gap ringan / stale tipis) ikut di-mute skornya">
+          <span id="strictModeDot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
+          <span id="strictModeLabel">Strict: OFF</span>
+        </button>
+
+        <button id="candleModeBtn" onclick="toggleCandleMode()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-cardbg hover:bg-cardhover border border-borderdim text-xs font-semibold text-zinc-200 transition-all cursor-pointer" title="Ganti antara Closed Candle (anti-repaint) atau Live Candle">
+          <span id="candleModeDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="candleModeLabel">Closed Candle</span>
+        </button>
+
+        <button id="stopScanBtn" onclick="stopScan()" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-400 text-xs sm:text-sm font-bold transition-all cursor-pointer">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
+          <span>Stop Scan</span>
+        </button>
+
+        <button id="refreshBtn" onclick="startScan()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-bgbase text-xs sm:text-sm font-bold transition-all shadow-lg shadow-emerald-500/15 cursor-pointer">
+          <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Status Summary Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4">
+      <div class="rounded-2xl bg-cardbg border border-borderdim px-4 py-3 flex items-center justify-between">
+        <div class="min-w-0">
+          <div class="text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">Endpoint Binance Aktif</div>
+          <div id="activeEndpointText" class="text-xs font-bold text-sky-400 truncate mt-0.5">data-api.binance.vision</div>
+        </div>
+        <span class="px-2 py-0.5 rounded-lg bg-sky-500/10 border border-sky-500/25 text-[10px] font-bold text-sky-300 shrink-0">AUTO</span>
+      </div>
+
+      <div class="rounded-2xl bg-cardbg border border-borderdim px-4 py-3 flex items-center justify-between">
+        <div class="min-w-0">
+          <div class="text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">Status Penarikan Data</div>
+          <div id="fetchSummaryText" class="text-xs font-bold text-zinc-100 tabular-nums mt-0.5">Menunggu scan...</div>
+        </div>
+        <span id="fetchSummaryBadge" class="px-2 py-0.5 rounded-lg bg-bgbase border border-borderdim text-[10px] font-bold text-zinc-300 shrink-0">—</span>
+      </div>
+
+      <div class="rounded-2xl bg-cardbg border border-borderdim px-4 py-3 flex items-center justify-between">
+        <div class="min-w-0">
+          <div class="text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">Scan Terakhir (WIB)</div>
+          <div id="lastUpdatedText" class="text-xs font-bold text-zinc-100 tabular-nums mt-0.5">Belum dimuat</div>
+        </div>
+        <span id="sessionModeBadge" class="text-[10px] font-semibold text-zinc-400 shrink-0">Closed</span>
+      </div>
+    </section>
+
+    <!-- Loading Progress Bar -->
+    <div id="loadingBar" class="hidden mb-4 rounded-2xl bg-cardbg border border-borderdim p-3.5">
+      <div class="flex items-center justify-between gap-2 text-xs mb-2">
+        <span id="loadingText" class="text-zinc-300 font-medium animate-pulse-soft truncate">Mempersiapkan daftar pair...</span>
+        <span id="loadingProgress" class="tabular-nums font-bold text-emerald-400 shrink-0">0/0 (0%)</span>
+      </div>
+      <div class="w-full h-2 bg-bgbase rounded-full overflow-hidden border border-borderdim">
+        <div id="loadingFill" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-200" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Inline Toast Message -->
+    <div id="toastBox" class="hidden mb-4 px-4 py-3 rounded-xl border text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all">
+      <span id="toastMessage"></span>
+      <button onclick="hideToast()" class="text-zinc-400 hover:text-white text-xs font-bold px-2 py-1 rounded-lg cursor-pointer">Tutup</button>
+    </div>
+
+    <!-- Controls -->
+    <section class="rounded-2xl bg-cardbg border border-borderdim p-3.5 sm:p-4 mb-4 space-y-3.5">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3 border-b border-borderdim/80">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mr-1.5">Mode Pair:</span>
+          <button data-mode="watchlist" class="mode-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-emerald-500 text-bgbase border-emerald-500">Watchlist (10+)</button>
+          <button data-mode="top50" class="mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-bgbase text-zinc-300 border-borderdim hover:border-emerald-500/40">Top 50 Vol</button>
+          <button data-mode="top100" class="mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-bgbase text-zinc-300 border-borderdim hover:border-emerald-500/40">Top 100 Vol</button>
+          <button data-mode="all" class="mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-bgbase text-zinc-300 border-borderdim hover:border-amber-500/40">Semua Pair USDT</button>
+
+          <div class="flex items-center gap-1.5 ml-0 sm:ml-2 mt-1 sm:mt-0">
+            <label for="minVolSelect" class="text-[11px] text-zinc-500 font-semibold">Min Vol 24j:</label>
+            <select id="minVolSelect" class="px-2.5 py-1.5 rounded-xl bg-bgbase border border-borderdim text-xs font-semibold text-zinc-200 focus:outline-none focus:border-emerald-500/60 cursor-pointer">
+              <option value="0">Semua</option>
+              <option value="1000000">$1M</option>
+              <option value="5000000" selected>$5M</option>
+              <option value="20000000">$20M</option>
+              <option value="50000000">$50M</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 ml-0 sm:ml-2 mt-1 sm:mt-0">
+            <label for="regimeFilterSelect" class="text-[11px] text-amber-400 font-bold">Filter Regime:</label>
+            <select id="regimeFilterSelect" class="px-2.5 py-1.5 rounded-xl bg-bgbase border border-amber-500/40 text-xs font-bold text-amber-200 focus:outline-none focus:border-amber-400 cursor-pointer">
+              <option value="exclude_bear" selected>Exclude Bearish (Rekomendasi)</option>
+              <option value="all">All Regimes</option>
+              <option value="bull_only">Bullish Only</option>
+            </select>
+          </div>
+        </div>
+
+        <form id="addCoinForm" class="flex gap-2 w-full xl:w-auto xl:min-w-[290px]">
+          <input id="coinInput" type="text" placeholder="+ Tambah Pair (cth: PEPE, NEAR)" autocomplete="off"
+            class="flex-1 px-3 py-2 rounded-xl bg-bgbase border border-borderdim focus:border-emerald-500/60 focus:outline-none text-xs sm:text-sm text-white placeholder:text-zinc-500 uppercase" />
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-white active:scale-95 text-bgbase font-bold text-xs transition-all shrink-0 cursor-pointer">+ Tambah</button>
+        </form>
+      </div>
+
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 xl:pb-0">
+          <button data-filter="all" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-zinc-100 text-bgbase border-zinc-100">Semua</button>
+          <button data-filter="d1_bull" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-bgbase text-zinc-300 border-borderdim hover:border-emerald-500/40">1D Bullish</button>
+          <button data-filter="d1_neut" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-bgbase text-zinc-300 border-borderdim hover:border-amber-500/40">1D Neutral</button>
+          <button data-filter="w1_bull" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-bgbase text-zinc-300 border-borderdim hover:border-emerald-500/40">1W Bullish</button>
+          <button data-filter="both_bull" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-bgbase text-zinc-300 border-borderdim hover:border-emerald-500/40">1D &amp; 1W Bullish</button>
+          <button data-filter="near_ob" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-bgbase text-sky-300 border-borderdim hover:border-sky-500/50">Dekat OB</button>
+          <button data-filter="has_trigger" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-bgbase text-zinc-300 border-borderdim hover:border-amber-500/40">Ada Trigger</button>
+          <button data-filter="data_warn" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-bgbase text-zinc-300 border-borderdim hover:border-amber-500/40">Data Warning</button>
+          <button data-filter="blocked" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-bgbase text-zinc-300 border-borderdim hover:border-rose-500/40">Blocked</button>
+          <button data-filter="failed" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-bgbase text-zinc-300 border-borderdim hover:border-rose-500/40">Gagal / Batal</button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+          <div class="relative">
+            <svg class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <input id="searchInput" type="text" placeholder="Cari simbol..." autocomplete="off"
+              class="w-full sm:w-44 pl-8 pr-3 py-1.5 rounded-xl bg-bgbase border border-borderdim focus:border-emerald-500/60 focus:outline-none text-xs text-white placeholder:text-zinc-500 uppercase" />
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label for="sortSelect" class="text-xs text-zinc-400 shrink-0">Urutkan:</label>
+            <select id="sortSelect" class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl bg-bgbase border border-borderdim text-xs font-medium text-zinc-200 focus:outline-none focus:border-emerald-500/60 cursor-pointer">
+              <option value="d1_score_desc">1D Trendscore (Tertinggi)</option>
+              <option value="d1_score_asc">1D Trendscore (Terendah)</option>
+              <option value="w1_score_desc">1W Trendscore (Tertinggi)</option>
+              <option value="w1_score_asc">1W Trendscore (Terendah)</option>
+              <option value="name_asc">Simbol A–Z</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mobile View -->
+    <section id="mobileCards" class="grid grid-cols-1 gap-2.5 md:hidden"></section>
+
+    <!-- Desktop View -->
+    <section id="desktopTableWrap" class="hidden md:block rounded-2xl bg-cardbg border border-borderdim overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-bgbase/90 border-b border-borderdim text-[11px] uppercase tracking-wider text-zinc-400">
+              <th class="py-3 px-4 font-bold">Pair / Harga</th>
+              <th class="py-3 px-3 font-bold text-right text-rose-300">SL -12%</th>
+              <th class="py-3 px-3 font-bold text-center">Data</th>
+              <th class="py-3 px-3 font-bold border-l border-borderdim/70">1D Status Tren / Regime</th>
+              <th class="py-3 px-3 font-bold text-center">1D Score</th>
+              <th class="py-3 px-3 font-bold">1D Trigger / OB</th>
+              <th class="py-3 px-3 font-bold border-l border-borderdim/70">1W Status Tren / Regime</th>
+              <th class="py-3 px-3 font-bold text-center">1W Score</th>
+              <th class="py-3 px-3 font-bold">1W Trigger / OB</th>
+              <th class="py-3 px-3 font-bold text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="desktopTableBody" class="divide-y divide-borderdim/60 text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden rounded-2xl bg-cardbg/60 border border-dashed border-borderdim p-8 text-center mt-2">
+      <p class="text-zinc-400 text-sm">Tidak ada koin yang sesuai dengan filter atau pencarian saat ini.</p>
+    </div>
+
+    <!-- Footer Note -->
+    <footer class="mt-8 rounded-2xl bg-cardbg/70 border border-borderdim p-4 text-center text-xs text-zinc-400 leading-relaxed space-y-1">
+      <p class="font-semibold text-zinc-200">
+        Aturan Final v5.7:
+        <span class="text-amber-300">Exclude Bearish</span> (skip saat ADX ≥ 20 &amp; EMA50 &lt; EMA200) &bull;
+        <span class="text-rose-400">SL -12%</span> (catastrophe stop, TS Off) &bull;
+        <span class="text-sky-300">Bullish OB</span> (Impulse ≥1.2× ATR + Vol ≥1.1× MA20 + opsional FVG)
+      </p>
+      <p class="text-[11px] text-zinc-500">
+        Locked candle mode per sesi &bull; AbortController Stop Scan (CANCELLED) &bull; Exponential Backoff 429/418 &bull; Validasi OHLCV penuh &bull; Self-Test Indikator.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full sm:max-w-4xl bg-cardbg border border-borderdim rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-borderdim flex items-center justify-between gap-3 shrink-0 bg-bgbase/80">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="modalTitle" class="text-lg sm:text-xl font-extrabold text-white">BTC/USDT</h2>
+            <span id="modalDataBadge" class="px-2 py-0.5 rounded-lg text-[10px] font-bold"></span>
+          </div>
+          <div id="modalSubtitle" class="text-xs text-zinc-400 tabular-nums mt-0.5">Harga: $0.00</div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="modalRemoveBtn" class="hidden px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold border border-rose-500/25 transition-colors cursor-pointer">Hapus</button>
+          <button onclick="closeModal()" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition-colors cursor-pointer">Close</button>
+        </div>
+      </div>
+      <div id="modalBody" class="p-4 sm:p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Self-Test Modal -->
+  <div id="selfTestModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-2xl bg-cardbg border border-borderdim rounded-3xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-borderdim flex items-center justify-between bg-bgbase/80">
+        <h2 class="text-base sm:text-lg font-extrabold text-white">Automated Indicator Self-Test (v5.7)</h2>
+        <button onclick="document.getElementById('selfTestModal').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold cursor-pointer">Close</button>
+      </div>
+      <div id="selfTestBody" class="p-5 overflow-y-auto space-y-2 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION & STATE (v5.7)
+    // =========================================================================
+    const ENDPOINT_HOSTS = [
+      'https://data-api.binance.vision',
+      'https://api1.binance.com',
+      'https://api2.binance.com',
+      'https://api3.binance.com'
+    ];
+    const DEFAULT_WATCHLIST = [
+      'BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'BNBUSDT', 'XRPUSDT',
+      'DOGEUSDT', 'ADAUSDT', 'AVAXUSDT', 'LINKUSDT', 'SUIUSDT'
+    ];
+    const EXCLUDED_STABLE_AND_SYNTHETIC = new Set([
+      'USDCUSDT', 'FDUSDUSDT', 'TUSDUSDT', 'USDPUSDT', 'EURUSDT', 'DAIUSDT', 'BUSDUSDT',
+      'USDEUSDT', 'USD1USDT', 'EURIUSDT', 'AEURUSDT', 'PYUSDUSDT', 'RLUSDUSDT',
+      'WBTCUSDT', 'WBETHUSDT', 'BNSOLUSDT', 'STETHUSDT', 'WSTETHUSDT', 'PAXGUSDT', 'XAUTUSDT'
+    ]);
+    const LEVERAGED_SUFFIXES = ['UPUSDT', 'DOWNUSDT', 'BULLUSDT', 'BEARUSDT'];
+
+    const STORAGE_KEY = 'dyor_qc_watchlist_v5_7';
+    const SL_PERCENT = 0.12;
+    const OB_LOOKBACK = 50;
+    const OB_NEAR_PCT = 3.0; // <= 3% above OB high counts as "Dekat OB"
+    const KLINE_LIMIT = 500;
+    const REQUEST_TIMEOUT_MS = 6500;
+    const BATCH_SIZE = 3;
+    const BATCH_DELAY_MS = 350;
+
+    let watchlist = loadWatchlist();
+    let currentPairs = [...watchlist];
+    let pairMode = 'watchlist';
+    let minQuoteVol = 5000000;
+    let regimeFilter = 'exclude_bear';
+    let resultsMap = new Map();
+    let useClosedCandle = true;
+    let strictMode = false;
+    let activeFilter = 'all';
+    let searchQuery = '';
+    let activeSort = 'd1_score_desc';
+    let activeEndpointIndex = 0;
+    let selectedSymbol = null;
+    let isScanning = false;
+    let scanSessionId = 0;
+    let activeSessionController = null;
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function escapeAttr(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function loadWatchlist() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('dyor_qc_watchlist_v5_6') || localStorage.getItem('dyor_qc_watchlist_v5_5') || localStorage.getItem('dyor_qc_watchlist_v5_4') || localStorage.getItem('dyor_qc_watchlist_v5_3') || localStorage.getItem('dyor_qc_watchlist_v5_2') || localStorage.getItem('dyor_qc_watchlist_v5_1') || localStorage.getItem('dyor_qc_watchlist_v5') || localStorage.getItem('dyor_qc_watchlist_v4') || localStorage.getItem('dyor_qc_watchlist_v3');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return [...DEFAULT_WATCHLIST];
+    }
+
+    function saveWatchlist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(watchlist)); } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMessage').textContent = msg;
+      box.className = 'mb-4 px-4 py-3 rounded-xl border text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all ';
+      if (type === 'error') box.className += 'bg-rose-500/10 border-rose-500/30 text-rose-300';
+      else if (type === 'success') box.className += 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300';
+      else if (type === 'warn') box.className += 'bg-amber-500/10 border-amber-500/30 text-amber-300';
+      else box.className += 'bg-cardbg border-borderdim text-zinc-200';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 4500);
+    }
+    function hideToast() { document.getElementById('toastBox').classList.add('hidden'); }
+    const sleep = (ms) => new Promise(res => setTimeout(res, ms));
+    function abortableSleep(ms, signal) {
+      return new Promise((resolve, reject) => {
+        if (signal?.aborted) return reject(new Error('CANCELLED'));
+        const onAbort = () => { clearTimeout(timer); reject(new Error('CANCELLED')); };
+        const timer = setTimeout(() => { if (signal) signal.removeEventListener('abort', onAbort); resolve(); }, ms);
+        if (signal) signal.addEventListener('abort', onAbort, { once: true });
+      });
+    }
+
+    // =========================================================================
+    // BINANCE API
+    // =========================================================================
+    async function fetchBinanceJSON(path, sessionSignal) {
+      let lastError = 'Gagal terhubung';
+      let backoffMs = 600;
+      for (let attempt = 0; attempt < ENDPOINT_HOSTS.length; attempt++) {
+        if (sessionSignal?.aborted) throw new Error('CANCELLED');
+        const idx = (activeEndpointIndex + attempt) % ENDPOINT_HOSTS.length;
+        const host = ENDPOINT_HOSTS[idx];
+        const url = `${host}${path}`;
+        const reqCtrl = new AbortController();
+        const timer = setTimeout(() => reqCtrl.abort(), REQUEST_TIMEOUT_MS);
+        const onSessionAbort = () => reqCtrl.abort();
+        if (sessionSignal) sessionSignal.addEventListener('abort', onSessionAbort, { once: true });
+        try {
+          const res = await fetch(url, { signal: reqCtrl.signal });
+          clearTimeout(timer);
+          if (sessionSignal) sessionSignal.removeEventListener('abort', onSessionAbort);
+          if (res.status === 400) throw new Error('Pair tidak ditemukan');
+          if (res.status === 429 || res.status === 418) {
+            lastError = `Rate limit (${res.status})`;
+            await abortableSleep(backoffMs + Math.floor(Math.random() * 250), sessionSignal);
+            backoffMs = Math.min(4000, backoffMs * 2);
+            continue;
+          }
+          if (!res.ok) { lastError = `HTTP ${res.status}`; continue; }
+          const data = await res.json();
+          activeEndpointIndex = idx;
+          try { document.getElementById('activeEndpointText').textContent = new URL(host).hostname; } catch (e) {}
+          return { data, endpoint: new URL(host).hostname };
+        } catch (err) {
+          clearTimeout(timer);
+          if (sessionSignal) sessionSignal.removeEventListener('abort', onSessionAbort);
+          if (sessionSignal?.aborted) throw new Error('CANCELLED');
+          if (err.message === 'Pair tidak ditemukan') throw err;
+          lastError = err.name === 'AbortError' ? `Timeout (${Math.round(REQUEST_TIMEOUT_MS / 1000)}s)` : 'Diblokir / Koneksi gagal';
+        }
+      }
+      throw new Error(lastError);
+    }
+
+    function isValidSpotUSDTSymbol(symbol) {
+      if (!symbol || !symbol.endsWith('USDT')) return false;
+      if (EXCLUDED_STABLE_AND_SYNTHETIC.has(symbol)) return false;
+      for (const suf of LEVERAGED_SUFFIXES) if (symbol.endsWith(suf)) return false;
+      return true;
+    }
+
+    async function fetchPairListForMode(mode, sessionSignal) {
+      if (mode === 'watchlist') return [...watchlist];
+      const [infoRes, tickerRes] = await Promise.all([
+        fetchBinanceJSON('/api/v3/exchangeInfo', sessionSignal),
+        fetchBinanceJSON('/api/v3/ticker/24hr', sessionSignal)
+      ]);
+      const activeSet = new Set();
+      if (Array.isArray(infoRes.data?.symbols)) {
+        for (const s of infoRes.data.symbols) {
+          if (s.status === 'TRADING' && s.isSpotTradingAllowed !== false && isValidSpotUSDTSymbol(s.symbol)) {
+            activeSet.add(s.symbol);
+          }
+        }
+      }
+      const ranked = (Array.isArray(tickerRes.data) ? tickerRes.data : [])
+        .filter(t => activeSet.has(t.symbol))
+        .map(t => ({ symbol: t.symbol, quoteVolume: parseFloat(t.quoteVolume) || 0 }))
+        .filter(t => t.quoteVolume >= minQuoteVol)
+        .sort((a, b) => b.quoteVolume - a.quoteVolume)
+        .map(t => t.symbol);
+      if (mode === 'top50') return ranked.slice(0, 50);
+      if (mode === 'top100') return ranked.slice(0, 100);
+      return ranked;
+    }
+
+    // =========================================================================
+    // OHLCV VALIDATION
+    // =========================================================================
+    function sanitizeKlines(rawKlines) {
+      if (!Array.isArray(rawKlines)) return [];
+      const byTs = new Map();
+      for (const k of rawKlines) {
+        if (!Array.isArray(k) || k.length < 6) continue;
+        const ts = Number(k[0]), o = parseFloat(k[1]), h = parseFloat(k[2]), l = parseFloat(k[3]), c = parseFloat(k[4]), v = parseFloat(k[5]);
+        if (![ts, o, h, l, c, v].every(Number.isFinite)) continue;
+        if (ts < 0 || o <= 0 || h <= 0 || l <= 0 || c <= 0 || v < 0) continue;
+        if (h < l || o < l || o > h || c < l || c > h) continue;
+        byTs.set(ts, { ts, open: o, high: h, low: l, close: c, volume: v });
+      }
+      return Array.from(byTs.values()).sort((a, b) => a.ts - b.ts);
+    }
+
+    function validateCandleIntegrity(klines, interval, nowMs = Date.now(), lockedClosedCandle = true) {
+      const expectedStep = interval === '1w' ? 604800000 : 86400000;
+      const tolerance = expectedStep * 0.05;
+      let gapCount = 0, maxGapBars = 0;
+      for (let i = 1; i < klines.length; i++) {
+        const diff = klines[i].ts - klines[i - 1].ts;
+        if (diff > expectedStep + tolerance) {
+          const missing = Math.max(1, Math.round(diff / expectedStep) - 1);
+          gapCount += missing;
+          if (missing > maxGapBars) maxGapBars = missing;
+        }
+      }
+      const lastTs = klines.length > 0 ? klines[klines.length - 1].ts : 0;
+      const ageMs = nowMs - lastTs;
+      const staleThreshold = lockedClosedCandle ? expectedStep * 2.25 : expectedStep * 1.25;
+      const severeStaleThreshold = lockedClosedCandle ? expectedStep * 4 : expectedStep * 3;
+      const isStale = lastTs > 0 && ageMs > staleThreshold;
+      const isSevereStale = lastTs > 0 && ageMs > severeStaleThreshold;
+      const isSevereGap = gapCount >= 2;
+      const severity = (isSevereGap || isSevereStale) ? 'BLOCKED' : ((gapCount === 1 || isStale) ? 'WARNING' : 'VALID');
+      return { gapCount, maxGapBars, hasGap: gapCount > 0, isSevereGap, lastTs, ageMs, ageHours: Math.round(ageMs / 3600000), isStale, isSevereStale, severity };
+    }
+
+    // =========================================================================
+    // TECHNICAL INDICATORS (PURE JS)
+    // =========================================================================
+    function calcSMA(values, period) {
+      const out = new Array(values.length).fill(null);
+      if (values.length < period) return out;
+      let sum = 0;
+      for (let i = 0; i < values.length; i++) {
+        sum += values[i];
+        if (i >= period) sum -= values[i - period];
+        if (i >= period - 1) out[i] = sum / period;
+      }
+      return out;
+    }
+
+    function calcEMA(values, period) {
+      const out = new Array(values.length).fill(null);
+      if (values.length < period) return out;
+      const k = 2 / (period + 1);
+      let sum = 0;
+      for (let i = 0; i < period; i++) sum += values[i];
+      out[period - 1] = sum / period;
+      for (let i = period; i < values.length; i++) out[i] = values[i] * k + out[i - 1] * (1 - k);
+      return out;
+    }
+
+    function calcStdDev(values, period, smaArr) {
+      const out = new Array(values.length).fill(null);
+      for (let i = period - 1; i < values.length; i++) {
+        const mean = smaArr[i];
+        if (mean === null) continue;
+        let sq = 0;
+        for (let j = i - period + 1; j <= i; j++) sq += Math.pow(values[j] - mean, 2);
+        out[i] = Math.sqrt(sq / period);
+      }
+      return out;
+    }
+
+    function calcATR(highs, lows, closes, period = 14) {
+      const n = closes.length;
+      const tr = new Array(n).fill(0);
+      tr[0] = highs[0] - lows[0];
+      for (let i = 1; i < n; i++) {
+        tr[i] = Math.max(highs[i] - lows[i], Math.abs(highs[i] - closes[i - 1]), Math.abs(lows[i] - closes[i - 1]));
+      }
+      const atr = new Array(n).fill(null);
+      if (n < period) return atr;
+      let sum = 0;
+      for (let i = 0; i < period; i++) sum += tr[i];
+      atr[period - 1] = sum / period;
+      for (let i = period; i < n; i++) atr[i] = (atr[i - 1] * (period - 1) + tr[i]) / period;
+      return atr;
+    }
+
+    function calcSupertrend(highs, lows, closes, period = 12, multiplier = 2.5) {
+      const n = closes.length;
+      const atr = calcATR(highs, lows, closes, period);
+      const upper = new Array(n).fill(null), lower = new Array(n).fill(null);
+      const trend = new Array(n).fill(1), stLine = new Array(n).fill(null);
+      for (let i = period - 1; i < n; i++) {
+        const hl2 = (highs[i] + lows[i]) / 2;
+        const bU = hl2 + multiplier * atr[i];
+        const bL = hl2 - multiplier * atr[i];
+        if (i === period - 1) {
+          upper[i] = bU; lower[i] = bL; trend[i] = closes[i] >= hl2 ? 1 : -1;
+        } else {
+          upper[i] = (bU < upper[i - 1] || closes[i - 1] > upper[i - 1]) ? bU : upper[i - 1];
+          lower[i] = (bL > lower[i - 1] || closes[i - 1] < lower[i - 1]) ? bL : lower[i - 1];
+          if (trend[i - 1] === 1 && closes[i] < lower[i]) trend[i] = -1;
+          else if (trend[i - 1] === -1 && closes[i] > upper[i]) trend[i] = 1;
+          else trend[i] = trend[i - 1];
+        }
+        stLine[i] = trend[i] === 1 ? lower[i] : upper[i];
+      }
+      return { trend, stLine };
+    }
+
+    function calcIchimokuAt(highs, lows, targetIdx) {
+      const mid = (start, end) => {
+        let hi = -Infinity, lo = Infinity;
+        for (let i = start; i <= end; i++) { if (highs[i] > hi) hi = highs[i]; if (lows[i] < lo) lo = lows[i]; }
+        return (hi + lo) / 2;
+      };
+      const shiftIdx = targetIdx - 26;
+      if (shiftIdx < 51) return null;
+      const spanA = (mid(shiftIdx - 8, shiftIdx) + mid(shiftIdx - 25, shiftIdx)) / 2;
+      const spanB = mid(shiftIdx - 51, shiftIdx);
+      return { spanA, spanB, top: Math.max(spanA, spanB), bottom: Math.min(spanA, spanB) };
+    }
+
+    function calcPSAR(highs, lows, step = 0.02, maxStep = 0.2) {
+      const n = highs.length, sar = new Array(n).fill(null), dir = new Array(n).fill(1);
+      if (n < 3) return { sar, dir };
+      let isUp = highs[1] >= highs[0], af = step, ep = isUp ? highs[1] : lows[1], currSar = isUp ? lows[0] : highs[0];
+      sar[1] = currSar; dir[1] = isUp ? 1 : -1;
+      for (let i = 2; i < n; i++) {
+        let nextSar = currSar + af * (ep - currSar);
+        if (isUp) {
+          nextSar = Math.min(nextSar, lows[i - 1], lows[i - 2]);
+          if (lows[i] < nextSar) { isUp = false; nextSar = ep; ep = lows[i]; af = step; }
+          else if (highs[i] > ep) { ep = highs[i]; af = Math.min(maxStep, af + step); }
+        } else {
+          nextSar = Math.max(nextSar, highs[i - 1], highs[i - 2]);
+          if (highs[i] > nextSar) { isUp = true; nextSar = ep; ep = highs[i]; af = step; }
+          else if (lows[i] < ep) { ep = lows[i]; af = Math.min(maxStep, af + step); }
+        }
+        currSar = nextSar; sar[i] = currSar; dir[i] = isUp ? 1 : -1;
+      }
+      return { sar, dir };
+    }
+
+    function findPivots(highs, lows, endIdx, lr = 2) {
+      const pivotLows = [], pivotHighs = [];
+      for (let i = lr; i <= endIdx - lr; i++) {
+        let isLow = true, isHigh = true;
+        for (let j = i - lr; j <= i + lr; j++) {
+          if (j === i) continue;
+          if (lows[j] <= lows[i]) isLow = false;
+          if (highs[j] >= highs[i]) isHigh = false;
+        }
+        if (isLow) pivotLows.push({ idx: i, val: lows[i] });
+        if (isHigh) pivotHighs.push({ idx: i, val: highs[i] });
+      }
+      return { pivotLows, pivotHighs };
+    }
+
+    function calcRSI(closes, period = 14) {
+      const rsi = new Array(closes.length).fill(null);
+      if (closes.length <= period) return rsi;
+      let gains = 0, losses = 0;
+      for (let i = 1; i <= period; i++) {
+        const d = closes[i] - closes[i - 1];
+        if (d >= 0) gains += d; else losses += Math.abs(d);
+      }
+      let avgG = gains / period, avgL = losses / period;
+      rsi[period] = avgL === 0 ? 100 : 100 - 100 / (1 + avgG / avgL);
+      for (let i = period + 1; i < closes.length; i++) {
+        const d = closes[i] - closes[i - 1];
+        avgG = (avgG * (period - 1) + (d > 0 ? d : 0)) / period;
+        avgL = (avgL * (period - 1) + (d < 0 ? Math.abs(d) : 0)) / period;
+        rsi[i] = avgL === 0 ? 100 : 100 - 100 / (1 + avgG / avgL);
+      }
+      return rsi;
+    }
+
+    function calcMACD(closes, fast = 12, slow = 26, sig = 9) {
+      const emaF = calcEMA(closes, fast), emaS = calcEMA(closes, slow);
+      const macd = closes.map((_, i) => (emaF[i] !== null && emaS[i] !== null ? emaF[i] - emaS[i] : null));
+      const start = macd.findIndex(v => v !== null);
+      const signal = new Array(closes.length).fill(null), hist = new Array(closes.length).fill(null);
+      if (start === -1) return { macd, signal, hist };
+      const sigSub = calcEMA(macd.slice(start), sig);
+      for (let i = 0; i < sigSub.length; i++) {
+        const idx = start + i;
+        signal[idx] = sigSub[i];
+        if (macd[idx] !== null && sigSub[i] !== null) hist[idx] = macd[idx] - sigSub[i];
+      }
+      return { macd, signal, hist };
+    }
+
+    function calcADX(highs, lows, closes, period = 14) {
+      const n = closes.length;
+      if (n < period * 2) return { adx: null, plusDI: null, minusDI: null };
+      const tr = [], pDM = [], mDM = [];
+      for (let i = 1; i < n; i++) {
+        const hDiff = highs[i] - highs[i - 1], lDiff = lows[i - 1] - lows[i];
+        pDM.push(hDiff > lDiff && hDiff > 0 ? hDiff : 0);
+        mDM.push(lDiff > hDiff && lDiff > 0 ? lDiff : 0);
+        tr.push(Math.max(highs[i] - lows[i], Math.abs(highs[i] - closes[i - 1]), Math.abs(lows[i] - closes[i - 1])));
+      }
+      let smTR = tr.slice(0, period).reduce((a, b) => a + b, 0);
+      let smP = pDM.slice(0, period).reduce((a, b) => a + b, 0);
+      let smM = mDM.slice(0, period).reduce((a, b) => a + b, 0);
+      const dxList = [];
+      let lastP = 0, lastM = 0;
+      for (let i = period; i < tr.length; i++) {
+        smTR = smTR - smTR / period + tr[i];
+        smP = smP - smP / period + pDM[i];
+        smM = smM - smM / period + mDM[i];
+        const pDI = smTR === 0 ? 0 : (smP / smTR) * 100;
+        const mDI = smTR === 0 ? 0 : (smM / smTR) * 100;
+        dxList.push((pDI + mDI) === 0 ? 0 : (Math.abs(pDI - mDI) / (pDI + mDI)) * 100);
+        lastP = pDI; lastM = mDI;
+      }
+      if (dxList.length < period) return { adx: null, plusDI: lastP, minusDI: lastM };
+      let adx = dxList.slice(0, period).reduce((a, b) => a + b, 0) / period;
+      for (let i = period; i < dxList.length; i++) adx = (adx * (period - 1) + dxList[i]) / period;
+      return { adx, plusDI: lastP, minusDI: lastM };
+    }
+
+    function calcStochastic(highs, lows, closes, kPeriod = 14, smoothK = 3, dPeriod = 3) {
+      const n = closes.length, rawK = new Array(n).fill(null);
+      for (let i = kPeriod - 1; i < n; i++) {
+        let hi = -Infinity, lo = Infinity;
+        for (let j = i - kPeriod + 1; j <= i; j++) { if (highs[j] > hi) hi = highs[j]; if (lows[j] < lo) lo = lows[j]; }
+        rawK[i] = hi === lo ? 50 : ((closes[i] - lo) / (hi - lo)) * 100;
+      }
+      const vR = rawK.findIndex(v => v !== null);
+      if (vR === -1) return { k: null, d: null };
+      const kSub = calcSMA(rawK.slice(vR), smoothK);
+      const kArr = new Array(n).fill(null);
+      for (let i = 0; i < kSub.length; i++) kArr[vR + i] = kSub[i];
+      const vK = kArr.findIndex(v => v !== null);
+      if (vK === -1) return { k: null, d: null };
+      const dSub = calcSMA(kArr.slice(vK), dPeriod);
+      const dArr = new Array(n).fill(null);
+      for (let i = 0; i < dSub.length; i++) dArr[vK + i] = dSub[i];
+      return { k: kArr[n - 1], d: dArr[n - 1] };
+    }
+
+    function calcLinReg(values, len) {
+      if (!Array.isArray(values) || values.length < len) return null;
+      let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+      for (let i = 0; i < len; i++) {
+        const y = values[i];
+        if (y === null || y === undefined || !Number.isFinite(y)) return null;
+        sumX += i; sumY += y; sumXY += i * y; sumXX += i * i;
+      }
+      const denom = len * sumXX - sumX * sumX;
+      if (denom === 0) return null;
+      const slope = (len * sumXY - sumX * sumY) / denom;
+      return (sumY - slope * sumX) / len + slope * (len - 1);
+    }
+
+    function calcSqzMomentumLinReg(highs, lows, closes, sma20, targetIdx, len = 20) {
+      if (targetIdx < (len * 2 - 2)) return null;
+      const deltas = [];
+      for (let t = targetIdx - len + 1; t <= targetIdx; t++) {
+        if (sma20[t] === null) return null;
+        let hi = -Infinity, lo = Infinity;
+        for (let i = t - len + 1; i <= t; i++) { if (highs[i] > hi) hi = highs[i]; if (lows[i] < lo) lo = lows[i]; }
+        deltas.push(closes[t] - (((hi + lo) / 2 + sma20[t]) / 2));
+      }
+      return calcLinReg(deltas, len);
+    }
+
+    // =========================================================================
+    // BULLISH ORDER BLOCK (SIMPLE, HIGH-CONVICTION, O(50) PER COIN)
+    // =========================================================================
+    function findBullishOrderBlock(opens, highs, lows, closes, volumes, atr14, volSma20, lastIdx) {
+      const minIdx = Math.max(20, lastIdx - OB_LOOKBACK);
+      const currPrice = closes[lastIdx];
+
+      for (let i = lastIdx - 2; i >= minIdx; i--) {
+        // 1. Kandidat dasar: candle bearish terakhir
+        if (!(closes[i] < opens[i])) continue;
+        const obLow = lows[i];
+        const obHigh = highs[i];
+
+        // 2. Filter displacement / impulse move pada candle i+1
+        const impIdx = i + 1;
+        const impBody = closes[impIdx] - opens[impIdx];
+        const atrVal = atr14[impIdx];
+        if (!atrVal || impBody <= 0) continue;
+        if (impBody < 1.2 * atrVal) continue;
+        if (!(closes[impIdx] > obHigh)) continue;
+
+        // 3. Konfirmasi volume (minimal 1.1x SMA20)
+        const vAvg = volSma20[impIdx];
+        if (vAvg && vAvg > 0 && volumes[impIdx] < 1.1 * vAvg) continue;
+
+        // 4. Cek invalidasi / lifecycle dari i+2 sampai lastIdx
+        let invalidated = false;
+        let tested = false;
+        for (let k = i + 2; k <= lastIdx; k++) {
+          if (closes[k] < obLow) { invalidated = true; break; }
+          if (lows[k] <= obHigh) tested = true;
+        }
+        if (invalidated) continue;
+
+        // 5. Bonus FVG sederhana: low[i+2] > high[i]
+        const hasFvg = (i + 2 <= lastIdx) && (lows[i + 2] > obHigh);
+        const distPct = ((currPrice - obHigh) / obHigh) * 100;
+        const inZone = currPrice >= obLow && currPrice <= obHigh;
+        const isNear = inZone || (distPct > 0 && distPct <= OB_NEAR_PCT);
+        const invDistPct = ((obLow - currPrice) / currPrice) * 100;
+
+        return {
+          idx: i,
+          low: obLow,
+          high: obHigh,
+          hasFvg,
+          status: tested ? 'Tested' : 'Fresh',
+          inZone,
+          isNear,
+          distPct,
+          invDistPct
+        };
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // MARKET REGIME CLASSIFICATION
+    // =========================================================================
+    function classifyRegime(adx, ema50, ema200) {
+      if (adx !== null && adx < 20) return 'Sideways';
+      if (ema50 !== null && ema200 !== null) return ema50 > ema200 ? 'Bullish' : 'Bearish';
+      return 'Sideways';
+    }
+
+    function classifyTrendStatus(bullCount, maxChecks, ema921Pass) {
+      if (maxChecks === 5) {
+        if (ema921Pass && bullCount >= 4) return 'BULLISH';
+        if (bullCount >= 2) return 'NEUTRAL';
+        return 'BEARISH';
+      }
+      if (ema921Pass && bullCount >= 3) return 'BULLISH';
+      if (bullCount >= 2) return 'NEUTRAL';
+      return 'BEARISH';
+    }
+
+    // =========================================================================
+    // 3-COLUMN ANALYSIS + ORDER BLOCK (v5.7)
+    // =========================================================================
+    function analyzeTimeframe(rawKlines, lockedClosedCandle, interval = '1d') {
+      const sanitized = sanitizeKlines(rawKlines);
+      const klines = lockedClosedCandle ? sanitized.slice(0, sanitized.length - 1) : sanitized.slice();
+      const n = klines.length;
+      if (n < 30) throw new Error('Data candle valid < 30');
+      const integrity = validateCandleIntegrity(klines, interval, Date.now(), lockedClosedCandle);
+
+      const opens = klines.map(k => k.open);
+      const highs = klines.map(k => k.high);
+      const lows = klines.map(k => k.low);
+      const closes = klines.map(k => k.close);
+      const volumes = klines.map(k => k.volume);
+
+      const idx = n - 1, prevIdx = n - 2;
+      const price = closes[idx], open = opens[idx], isGreen = price >= open;
+
+      // --- COLUMN 1: Status Tren ---
+      const ema9 = calcEMA(closes, 9)[idx], ema21 = calcEMA(closes, 21)[idx];
+      const emaGolden = ema9 !== null && ema21 !== null && ema9 > ema21;
+      const ema921Pass = ema9 !== null && ema21 !== null && price > ema9 && emaGolden;
+
+      const st = calcSupertrend(highs, lows, closes, 12, 2.5);
+      const stBuy = st.trend[idx] === 1, stVal = st.stLine[idx];
+
+      const kumo = calcIchimokuAt(highs, lows, idx);
+      const kumoAvailable = kumo !== null, aboveKumo = kumoAvailable && price > kumo.top;
+
+      const psar = calcPSAR(highs, lows, 0.02, 0.2);
+      const psarBuy = psar.dir[idx] === 1 && psar.sar[idx] < lows[idx];
+
+      const pivots = findPivots(highs, lows, idx, 2);
+      let pivotLabel = 'N/A', pivotBull = false;
+      if (pivots.pivotLows.length >= 2) {
+        const latestPL = pivots.pivotLows[pivots.pivotLows.length - 1].val;
+        const prevPL = pivots.pivotLows[pivots.pivotLows.length - 2].val;
+        pivotBull = latestPL > prevPL;
+        pivotLabel = pivotBull ? 'HL (Higher Low)' : 'LL (Lower Low)';
+      }
+
+      const checklist = [
+        { name: 'EMA 9 & EMA 21 (Golden)', pass: ema921Pass, available: true, detail: ema921Pass ? 'Price > EMA 9 > EMA 21 (Golden Alignment)' : (emaGolden ? 'EMA 9 > 21, tapi Price ≤ EMA 9' : 'EMA 9 belum di atas EMA 21') },
+        { name: 'Supertrend (12, 2.5)', pass: stBuy, available: true, detail: `${stBuy ? 'BUY' : 'SELL'} (Line: ${formatPrice(stVal)})` },
+        { name: 'Ichimoku Cloud (9,26,52)', pass: aboveKumo, available: kumoAvailable, detail: !kumoAvailable ? 'N/A (histori < 78 bar)' : (aboveKumo ? 'Di atas Kumo' : (price < kumo.bottom ? 'Di bawah Kumo' : 'Di dalam Kumo')) },
+        { name: 'Parabolic SAR (0.02, 0.2)', pass: psarBuy, available: true, detail: psarBuy ? 'BUY (SAR < Low)' : 'SELL (SAR > Harga)' },
+        { name: 'Pivot Structure', pass: pivotBull, available: true, detail: pivotLabel }
+      ];
+      const activeChecks = checklist.filter(c => c.available);
+      const maxChecks = activeChecks.length;
+      const bullCount = activeChecks.filter(c => c.pass).length;
+      const status = classifyTrendStatus(bullCount, maxChecks, ema921Pass);
+
+      // --- COLUMN 2: Trendscore (0-100, 6 Pillars) ---
+      const ribbonPeriods = [5, 10, 20, 50, 100, 200];
+      const ribbonVals = {};
+      let priceAboveRibbon = 0, validRibbon = 0;
+      ribbonPeriods.forEach(p => {
+        const v = calcEMA(closes, p)[idx];
+        ribbonVals[p] = v;
+        if (v !== null) { validRibbon++; if (price > v) priceAboveRibbon++; }
+      });
+      const rPairs = [[5, 10], [10, 20], [20, 50], [50, 100], [100, 200]];
+      let alignedPairs = 0, validPairs = 0;
+      rPairs.forEach(([f, s]) => {
+        if (ribbonVals[f] !== null && ribbonVals[s] !== null) { validPairs++; if (ribbonVals[f] > ribbonVals[s]) alignedPairs++; }
+      });
+      const p1Score = (validRibbon > 0 ? (priceAboveRibbon / validRibbon) * 15 : 7.5) + (validPairs > 0 ? (alignedPairs / validPairs) * 15 : 7.5);
+
+      const macdObj = calcMACD(closes, 12, 26, 9);
+      const macdVal = macdObj.macd[idx] ?? 0, sigVal = macdObj.signal[idx] ?? 0;
+      const histVal = macdObj.hist[idx] ?? 0, prevHistVal = macdObj.hist[prevIdx] ?? 0;
+      let p2Score = 10, p2Desc = 'Netral';
+      if (macdVal > sigVal && histVal > 0 && histVal > prevHistVal) { p2Score = 20; p2Desc = 'Bullish kuat (Hist naik)'; }
+      else if (macdVal > sigVal && histVal > 0) { p2Score = 15; p2Desc = 'MACD > Signal (Positif)'; }
+      else if (histVal < 0 && histVal > prevHistVal) { p2Score = 10; p2Desc = 'Hist negatif mulai naik'; }
+      else if (histVal < 0 && histVal <= prevHistVal) { p2Score = 0; p2Desc = 'Bearish kuat (Hist turun)'; }
+      else { p2Score = 8; p2Desc = 'Momentum melemah'; }
+
+      const adxObj = calcADX(highs, lows, closes, 14);
+      const adx = adxObj.adx ?? 18, pDI = adxObj.plusDI ?? 0, mDI = adxObj.minusDI ?? 0;
+      let p3Score = 7.5, p3Desc = `Sideways (ADX ${adx.toFixed(1)})`;
+      if (adx > 25) {
+        if (pDI > mDI) { p3Score = 15; p3Desc = `Tren Naik Kuat (ADX ${adx.toFixed(1)})`; }
+        else { p3Score = 0; p3Desc = `Tren Turun Kuat (ADX ${adx.toFixed(1)})`; }
+      } else if (adx >= 20) {
+        if (pDI > mDI) { p3Score = 11; p3Desc = `Condong Naik (ADX ${adx.toFixed(1)})`; }
+        else { p3Score = 4; p3Desc = `Condong Turun (ADX ${adx.toFixed(1)})`; }
+      }
+      const regime = classifyRegime(adxObj.adx, ribbonVals[50], ribbonVals[200]);
+
+      const rsi = calcRSI(closes, 14)[idx] ?? 50;
+      let p4Score = 4, p4Desc = `RSI ${rsi.toFixed(1)}`;
+      if (rsi >= 50 && rsi <= 70) { p4Score = 12; p4Desc += ' (Bullish sehat)'; }
+      else if (rsi > 70) { p4Score = 6; p4Desc += ' (Overbought >70)'; }
+      else if (rsi >= 30 && rsi < 50) { p4Score = 4; p4Desc += ' (Bearish 30–50)'; }
+      else { p4Score = 2; p4Desc += ' (Oversold <30)'; }
+
+      const stoch = calcStochastic(highs, lows, closes, 14, 3, 3);
+      const sk = stoch.k ?? 50, sd = stoch.d ?? 50;
+      let p5Score = 3, p5Desc = `%K ${sk.toFixed(1)} / %D ${sd.toFixed(1)}`;
+      if (sk > sd && sk < 80) { p5Score = 8; p5Desc += ' (Bullish)'; }
+      else if (sk > sd && sk >= 80) { p5Score = 5; p5Desc += ' (Overbought)'; }
+      else if (sk < sd && sk > 80) { p5Score = 2; p5Desc += ' (Turun dari OB)'; }
+      else if (sk < sd && sk <= 50) { p5Score = 0; p5Desc += ' (Bearish)'; }
+
+      const volLookback = Math.min(20, idx);
+      let volSum = 0;
+      for (let i = idx - volLookback; i < idx; i++) volSum += volumes[i];
+      const avgVol20 = volSum / (volLookback || 1);
+      const volRatio = avgVol20 > 0 ? volumes[idx] / avgVol20 : 1;
+      const range = highs[idx] - lows[idx];
+      const clv = range > 0 ? ((price - lows[idx]) - (highs[idx] - price)) / range : (isGreen ? 0.3 : -0.3);
+      const clvNorm = (clv + 1) / 2;
+      let p6Score = 7.5, p6Desc = `Rasio ${volRatio.toFixed(2)}x (Normal/Tipis • CLV ${clv.toFixed(2)})`;
+      if (volumes[idx] > avgVol20) {
+        if (isGreen) { p6Score = Math.round((10 + clvNorm * 5) * 10) / 10; p6Desc = `Rasio ${volRatio.toFixed(2)}x (Tinggi • Hijau, CLV ${clv.toFixed(2)})`; }
+        else { p6Score = Math.round((clvNorm * 9) * 10) / 10; p6Desc = `Rasio ${volRatio.toFixed(2)}x (Tinggi • Merah, CLV ${clv.toFixed(2)})`; }
+      }
+
+      const trendscore = Math.round(Math.max(0, Math.min(100, p1Score + p2Score + p3Score + p4Score + p5Score + p6Score)));
+      const pillars = [
+        { name: 'Multi-EMA Ribbon (5–200)', score: Math.round(p1Score * 10) / 10, max: 30, desc: `Harga > ${priceAboveRibbon}/${validRibbon} EMA • Urutan ${alignedPairs}/${validPairs}` },
+        { name: 'MACD (12, 26, 9)', score: p2Score, max: 20, desc: p2Desc },
+        { name: 'ADX (14)', score: p3Score, max: 15, desc: p3Desc },
+        { name: 'RSI (14) Normal', score: p4Score, max: 12, desc: p4Desc },
+        { name: 'Stochastic (14, 3, 3)', score: p5Score, max: 8, desc: p5Desc },
+        { name: 'Volume vs MA 20 (CLV)', score: p6Score, max: 15, desc: p6Desc }
+      ];
+
+      // --- COLUMN 3: Trigger Breakout + Bullish Order Block ---
+      const triggers = [];
+      let hh20 = -Infinity, ll20 = Infinity;
+      for (let i = Math.max(0, idx - 20); i < idx; i++) {
+        if (highs[i] > hh20) hh20 = highs[i];
+        if (lows[i] < ll20) ll20 = lows[i];
+      }
+      if (price > hh20) triggers.push({ code: 'SR-BO ↑', dir: 'up', desc: 'Tembus High 20 candle' });
+      else if (price < ll20) triggers.push({ code: 'SR-BO ↓', dir: 'down', desc: 'Tembus Low 20 candle' });
+
+      const tlPivots = findPivots(highs, lows, idx, 3);
+      if (tlPivots.pivotHighs.length >= 2) {
+        const ph2 = tlPivots.pivotHighs[tlPivots.pivotHighs.length - 1], ph1 = tlPivots.pivotHighs[tlPivots.pivotHighs.length - 2];
+        if (ph2.val < ph1.val && ph2.idx > ph1.idx && (ph2.idx - ph1.idx) >= 3) {
+          const slope = (ph2.val - ph1.val) / (ph2.idx - ph1.idx);
+          if (closes[prevIdx] <= ph2.val + slope * (prevIdx - ph2.idx) && price > ph2.val + slope * (idx - ph2.idx)) {
+            triggers.push({ code: 'TL-BO ↑', dir: 'up', desc: 'Tembus downtrend line (LH)' });
+          }
+        }
+      }
+      if (tlPivots.pivotLows.length >= 2) {
+        const pl2 = tlPivots.pivotLows[tlPivots.pivotLows.length - 1], pl1 = tlPivots.pivotLows[tlPivots.pivotLows.length - 2];
+        if (pl2.val > pl1.val && pl2.idx > pl1.idx && (pl2.idx - pl1.idx) >= 3) {
+          const slope = (pl2.val - pl1.val) / (pl2.idx - pl1.idx);
+          if (closes[prevIdx] >= pl2.val + slope * (prevIdx - pl2.idx) && price < pl2.val + slope * (idx - pl2.idx)) {
+            triggers.push({ code: 'TL-BO ↓', dir: 'down', desc: 'Tembus uptrend line (HL)' });
+          }
+        }
+      }
+
+      const sma20 = calcSMA(closes, 20), sd20 = calcStdDev(closes, 20, sma20), ema20 = calcEMA(closes, 20), atr20 = calcATR(highs, lows, closes, 20);
+      if (sma20[prevIdx] !== null && sd20[prevIdx] !== null && ema20[prevIdx] !== null && atr20[prevIdx] !== null) {
+        const sqzOnPrev = (sma20[prevIdx] - 2 * sd20[prevIdx] > ema20[prevIdx] - 1.5 * atr20[prevIdx]) && (sma20[prevIdx] + 2 * sd20[prevIdx] < ema20[prevIdx] + 1.5 * atr20[prevIdx]);
+        const sqzOffCurr = (sma20[idx] - 2 * sd20[idx] <= ema20[idx] - 1.5 * atr20[idx]) || (sma20[idx] + 2 * sd20[idx] >= ema20[idx] + 1.5 * atr20[idx]);
+        if (sqzOnPrev && sqzOffCurr) {
+          const momCurr = calcSqzMomentumLinReg(highs, lows, closes, sma20, idx, 20) ?? 0;
+          const momPrev = calcSqzMomentumLinReg(highs, lows, closes, sma20, prevIdx, 20) ?? 0;
+          const isUp = momCurr >= 0 && momCurr >= momPrev;
+          triggers.push({ code: isUp ? 'SQZ-REL ↑' : 'SQZ-REL ↓', dir: isUp ? 'up' : 'down', desc: isUp ? 'Squeeze release momentum naik (LB)' : 'Squeeze release momentum turun (LB)' });
+        }
+      }
+
+      // Re-use ATR(14) and SMA Vol(20) for zero-overhead Bullish OB detection
+      const atr14 = calcATR(highs, lows, closes, 14);
+      const volSma20 = calcSMA(volumes, 20);
+      const bullOB = findBullishOrderBlock(opens, highs, lows, closes, volumes, atr14, volSma20, idx);
+
+      return {
+        price, sl12: price * (1 - SL_PERCENT),
+        status, regime, adx: adxObj.adx,
+        bullCount, maxChecks, checklist,
+        trendscore, pillars, triggers, bullOB, integrity,
+        candleMode: lockedClosedCandle ? 'Closed' : 'Live'
+      };
+    }
+
+    // =========================================================================
+    // SCANNING ORCHESTRATION
+    // =========================================================================
+    async function scanSingleCoin(symbol, mySession, lockedClosedCandle, sessionSignal) {
+      if (mySession !== undefined && (mySession !== scanSessionId || sessionSignal?.aborted)) return;
+      resultsMap.set(symbol, { ...(resultsMap.get(symbol) || {}), symbol, loading: true, dataStatus: 'LOADING' });
+      let d1 = null, w1 = null, d1Err = null, w1Err = null, endpointUsed = '';
+
+      try {
+        const res1d = await fetchBinanceJSON(`/api/v3/klines?symbol=${encodeURIComponent(symbol)}&interval=1d&limit=${KLINE_LIMIT}`, sessionSignal);
+        if (mySession !== undefined && (mySession !== scanSessionId || sessionSignal?.aborted)) return;
+        endpointUsed = res1d.endpoint;
+        d1 = analyzeTimeframe(res1d.data, lockedClosedCandle, '1d');
+      } catch (e) {
+        if (e.message === 'CANCELLED') {
+          resultsMap.set(symbol, { symbol, loading: false, dataStatus: 'CANCELLED', errorMsg: 'Dibatalkan', d1: null, w1: null, price: null, endpointUsed });
+          return;
+        }
+        d1Err = e.message || 'Gagal 1D';
+      }
+
+      if (mySession !== undefined && (mySession !== scanSessionId || sessionSignal?.aborted)) return;
+
+      try {
+        const res1w = await fetchBinanceJSON(`/api/v3/klines?symbol=${encodeURIComponent(symbol)}&interval=1w&limit=${KLINE_LIMIT}`, sessionSignal);
+        if (mySession !== undefined && (mySession !== scanSessionId || sessionSignal?.aborted)) return;
+        endpointUsed = res1w.endpoint || endpointUsed;
+        w1 = analyzeTimeframe(res1w.data, lockedClosedCandle, '1w');
+      } catch (e) {
+        if (e.message === 'CANCELLED') {
+          resultsMap.set(symbol, { symbol, loading: false, dataStatus: d1 ? 'PARTIAL' : 'CANCELLED', errorMsg: '1W dibatalkan', d1, w1: null, price: d1?.price ?? null, endpointUsed });
+          return;
+        }
+        w1Err = e.message || 'Gagal 1W';
+      }
+
+      if (mySession !== undefined && (mySession !== scanSessionId || sessionSignal?.aborted)) return;
+
+      let dataStatus = 'ERROR', errorMsg = '';
+      const warns = [];
+      let isBlocked = false;
+      if (d1 && w1) {
+        const d1Int = d1.integrity, w1Int = w1.integrity;
+        if (d1Int?.severity === 'BLOCKED' || w1Int?.severity === 'BLOCKED') isBlocked = true;
+        if (d1Int?.isSevereStale) warns.push(`1D SANGAT STALE (${d1Int.ageHours}j)`);
+        else if (d1Int?.isStale) warns.push(`1D STALE (${d1Int.ageHours}j)`);
+        if (w1Int?.isSevereStale) warns.push(`1W SANGAT STALE (${Math.round(w1Int.ageHours / 24)}h)`);
+        else if (w1Int?.isStale) warns.push(`1W STALE (${Math.round(w1Int.ageHours / 24)}h)`);
+        if (d1Int?.hasGap) warns.push(`1D GAP:${d1Int.gapCount}`);
+        if (w1Int?.hasGap) warns.push(`1W GAP:${w1Int.gapCount}`);
+        if (isBlocked) { dataStatus = 'BLOCKED'; errorMsg = warns.join(' • '); }
+        else if (warns.length > 0) { dataStatus = 'DATA_WARNING'; errorMsg = warns.join(' • '); }
+        else { dataStatus = 'VALID'; }
+      } else if (d1 || w1) {
+        dataStatus = 'PARTIAL'; errorMsg = d1Err ? `1D: ${d1Err}` : `1W: ${w1Err}`;
+      } else {
+        dataStatus = 'ERROR'; errorMsg = d1Err || w1Err || 'Gagal';
+      }
+
+      resultsMap.set(symbol, {
+        symbol, loading: false, dataStatus, errorMsg, d1, w1,
+        price: d1?.price ?? w1?.price ?? null,
+        endpointUsed,
+        candleMode: lockedClosedCandle ? 'Closed' : 'Live'
+      });
+    }
+
+    function markLoadingAsCancelled() {
+      for (const [sym, item] of resultsMap.entries()) {
+        if (item.loading || item.dataStatus === 'LOADING') {
+          resultsMap.set(sym, { ...item, loading: false, dataStatus: 'CANCELLED', errorMsg: 'Scan dibatalkan pengguna' });
+        }
+      }
+    }
+
+    function stopScan() {
+      scanSessionId++;
+      if (activeSessionController) { activeSessionController.abort(); activeSessionController = null; }
+      isScanning = false;
+      markLoadingAsCancelled();
+      finishScanUI(true);
+      renderAll();
+      showToast('Scan dibatalkan. Semua item menggantung ditandai CANCELLED.', 'warn');
+    }
+
+    async function startScan() {
+      const mySession = ++scanSessionId;
+      if (activeSessionController) activeSessionController.abort();
+      activeSessionController = new AbortController();
+      const sessionSignal = activeSessionController.signal;
+      const lockedClosedCandle = useClosedCandle;
+
+      document.getElementById('sessionModeBadge').textContent = lockedClosedCandle ? 'Closed' : 'Live';
+      isScanning = true;
+      document.getElementById('refreshIcon').classList.add('animate-spin');
+      document.getElementById('stopScanBtn').classList.remove('hidden');
+      const loadingBar = document.getElementById('loadingBar'), loadingText = document.getElementById('loadingText');
+      const loadingFill = document.getElementById('loadingFill'), loadingProgress = document.getElementById('loadingProgress');
+      loadingBar.classList.remove('hidden');
+
+      try {
+        loadingText.textContent = pairMode === 'watchlist' ? 'Memulai scan Watchlist...' : 'Mengambil daftar pair SPOT USDT aktif dari Binance...';
+        const list = await fetchPairListForMode(pairMode, sessionSignal);
+        if (mySession !== scanSessionId || sessionSignal.aborted) return;
+        currentPairs = list;
+        if (pairMode !== 'watchlist') showToast(`Ditemukan ${currentPairs.length} pair SPOT USDT (vol ≥ $${(minQuoteVol / 1e6).toFixed(0)}M). Mode: ${lockedClosedCandle ? 'Closed' : 'Live'}.`, 'info');
+      } catch (err) {
+        if (mySession !== scanSessionId || sessionSignal.aborted) return;
+        showToast(`Gagal mengambil daftar pair: ${err.message}. Menggunakan Watchlist.`, 'error');
+        pairMode = 'watchlist'; updateModeButtonsUI(); currentPairs = [...watchlist];
+      }
+
+      if (mySession !== scanSessionId || sessionSignal.aborted) return;
+      const total = currentPairs.length;
+      let done = 0;
+      loadingProgress.textContent = `0/${total} (0%)`;
+      loadingFill.style.width = '0%';
+      loadingText.textContent = `Menarik ${KLINE_LIMIT} candle 1D & 1W (${BATCH_SIZE} pair/batch, ${lockedClosedCandle ? 'Closed' : 'Live'})...`;
+      renderAll();
+
+      for (let i = 0; i < total; i += BATCH_SIZE) {
+        if (mySession !== scanSessionId || sessionSignal.aborted) return;
+        const batch = currentPairs.slice(i, i + BATCH_SIZE);
+        await Promise.all(batch.map(async sym => {
+          await scanSingleCoin(sym, mySession, lockedClosedCandle, sessionSignal);
+          if (mySession !== scanSessionId || sessionSignal.aborted) return;
+          done++;
+          const pct = total > 0 ? Math.round((done / total) * 100) : 100;
+          loadingProgress.textContent = `${done}/${total} (${pct}%)`;
+          loadingFill.style.width = `${pct}%`;
+        }));
+        if (mySession !== scanSessionId || sessionSignal.aborted) return;
+        renderAll();
+        if (i + BATCH_SIZE < total) await sleep(BATCH_DELAY_MS);
+      }
+
+      if (mySession !== scanSessionId || sessionSignal.aborted) return;
+      document.getElementById('lastUpdatedText').textContent = `${new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' })} WIB`;
+      isScanning = false; activeSessionController = null;
+      finishScanUI(false); renderAll();
+    }
+
+    function finishScanUI(immediate = false) {
+      document.getElementById('refreshIcon').classList.remove('animate-spin');
+      document.getElementById('stopScanBtn').classList.add('hidden');
+      const bar = document.getElementById('loadingBar');
+      if (immediate) bar.classList.add('hidden');
+      else setTimeout(() => { if (!isScanning) bar.classList.add('hidden'); }, 350);
+    }
+
+    async function retryCoin(symbol, event) {
+      if (event) event.stopPropagation();
+      if (isScanning) { showToast('Tunggu scan utama selesai atau klik Stop Scan sebelum retry.', 'warn'); return; }
+      const mySession = ++scanSessionId;
+      if (activeSessionController) activeSessionController.abort();
+      activeSessionController = new AbortController();
+      const lockedClosedCandle = useClosedCandle;
+      renderAll();
+      await scanSingleCoin(symbol, mySession, lockedClosedCandle, activeSessionController.signal);
+      if (mySession !== scanSessionId) return;
+      activeSessionController = null; renderAll();
+      const item = resultsMap.get(symbol);
+      if (item?.dataStatus === 'VALID') showToast(`${symbol} berhasil diperbarui (VALID).`, 'success');
+      else if (item?.dataStatus === 'DATA_WARNING') showToast(`${symbol} diperbarui dengan DATA WARNING: ${item.errorMsg}`, 'warn');
+      else showToast(`${symbol} gagal: ${item?.errorMsg}`, 'error');
+    }
+
+    function isScoreMuted(item) {
+      if (!item) return true;
+      if (item.dataStatus === 'BLOCKED') return true;
+      if (strictMode && item.dataStatus === 'DATA_WARNING') return true;
+      return false;
+    }
+
+    function toggleStrictMode() {
+      strictMode = !strictMode;
+      document.getElementById('strictModeDot').className = strictMode ? 'w-2 h-2 rounded-full bg-rose-400' : 'w-2 h-2 rounded-full bg-zinc-500';
+      document.getElementById('strictModeLabel').textContent = strictMode ? 'Strict: ON' : 'Strict: OFF';
+      showToast(strictMode ? 'Strict Mode ON: skor & sinyal DATA_WARNING ikut dinonaktifkan.' : 'Strict Mode OFF: hanya BLOCKED yang dinonaktifkan.', strictMode ? 'warn' : 'info');
+      renderAll();
+    }
+
+    function toggleCandleMode() {
+      useClosedCandle = !useClosedCandle;
+      document.getElementById('candleModeDot').className = useClosedCandle ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+      document.getElementById('candleModeLabel').textContent = useClosedCandle ? 'Closed Candle' : 'Live Candle';
+      showToast(useClosedCandle ? 'Mode: Closed Candle (sesi baru dimulai).' : 'Mode: Live Candle (sesi baru dimulai).', useClosedCandle ? 'info' : 'warn');
+      startScan();
+    }
+
+    function updateModeButtonsUI() {
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.className = btn.dataset.mode === pairMode
+          ? 'mode-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-emerald-500 text-bgbase border-emerald-500'
+          : 'mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-bgbase text-zinc-300 border-borderdim hover:border-emerald-500/40';
+      });
+    }
+
+    // =========================================================================
+    // AUTOMATED INDICATOR SELF-TEST
+    // =========================================================================
+    function runSelfTest() {
+      const checks = [];
+      const assert = (name, cond, detail) => checks.push({ name, pass: Boolean(cond), detail });
+
+      const ema5 = calcEMA([10, 11, 12, 13, 14, 15, 16, 17, 18, 19], 5);
+      assert('EMA (5) Seed = SMA', Math.abs(ema5[4] - 12) < 1e-6, `got ${ema5[4]?.toFixed(4)}`);
+      assert('RSI (14) Strict Uptrend = 100', calcRSI(Array.from({ length: 30 }, (_, i) => 100 + i), 14)[29] === 100, '100');
+      assert('Regime: ADX < 20 = Sideways', classifyRegime(15, 100, 120) === 'Sideways', 'OK');
+      assert('Regime: ADX ≥ 20 & EMA50 > EMA200 = Bullish', classifyRegime(25, 120, 100) === 'Bullish', 'OK');
+      assert('Regime: ADX ≥ 20 & EMA50 < EMA200 = Bearish', classifyRegime(25, 100, 120) === 'Bearish', 'OK');
+
+      // Bullish OB synthetic test
+      const nOb = 30;
+      const obO = new Array(nOb).fill(100), obH = new Array(nOb).fill(101), obL = new Array(nOb).fill(99), obC = new Array(nOb).fill(100), obV = new Array(nOb).fill(100);
+      obO[25] = 101; obC[25] = 99; obH[25] = 101.2; obL[25] = 98.8; // bearish OB candle
+      obO[26] = 99; obC[26] = 107; obH[26] = 107.2; obL[26] = 98.9; obV[26] = 200; // strong bullish impulse
+      obO[27] = 107; obC[27] = 108; obH[27] = 109; obL[27] = 103; // FVG gap above 101.2
+      obO[28] = 108; obC[28] = 106; obH[28] = 108.5; obL[28] = 105;
+      obO[29] = 106; obC[29] = 102; obH[29] = 106; obL[29] = 101.5; // near OB high (101.2)
+      const atrT = calcATR(obH, obL, obC, 14), vsT = calcSMA(obV, 20);
+      const foundOb = findBullishOrderBlock(obO, obH, obL, obC, obV, atrT, vsT, 29);
+      assert('Bullish OB Deteksi + FVG + Near', foundOb !== null && foundOb.idx === 25 && foundOb.hasFvg && foundOb.isNear, foundOb ? `idx=${foundOb.idx}, FVG=${foundOb.hasFvg}, dist=${foundOb.distPct.toFixed(1)}%` : 'null');
+
+      const body = document.getElementById('selfTestBody');
+      const passed = checks.filter(x => x.pass).length;
+      body.innerHTML = `<div class="mb-3 px-3 py-2 rounded-xl border font-bold ${passed === checks.length ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-rose-500/10 border-rose-500/30 text-rose-300'}">Hasil: ${passed}/${checks.length} Test Lulus</div>` +
+        checks.map(t => `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-bgbase border border-borderdim"><div><div class="font-semibold text-zinc-200">${t.name}</div><div class="text-[11px] text-zinc-400">${escapeAttr(t.detail)}</div></div><span class="font-extrabold ${t.pass ? 'text-emerald-400' : 'text-rose-400'}">${t.pass ? 'PASS' : 'FAIL'}</span></div>`).join('');
+      document.getElementById('selfTestModal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // FORMATTING & RENDERING
+    // =========================================================================
+    function formatPrice(p) {
+      if (p === null || p === undefined || isNaN(p)) return '—';
+      if (p >= 1000) return '$' + p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (p >= 1) return '$' + p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+      if (p >= 0.01) return '$' + p.toFixed(5);
+      return '$' + p.toFixed(7);
+    }
+
+    function scoreColorClass(score) {
+      if (score >= 70) return 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30';
+      if (score <= 30) return 'text-rose-400 bg-rose-500/15 border-rose-500/30';
+      return 'text-amber-300 bg-amber-500/15 border-amber-500/30';
+    }
+
+    function regimeBadge(regime) {
+      if (!regime) return '';
+      if (regime === 'Bullish') return `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">BULL</span>`;
+      if (regime === 'Bearish') return `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-500/10 text-rose-300 border border-rose-500/25">BEAR</span>`;
+      return `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/10 text-amber-300 border border-amber-500/25">SIDE</span>`;
+    }
+
+    function obBadge(ob) {
+      if (!ob) return '';
+      const tip = escapeAttr(`Bull OB (${ob.status}${ob.hasFvg ? ' + FVG' : ''}): ${formatPrice(ob.low)} – ${formatPrice(ob.high)} (${ob.inZone ? 'Di dalam zona' : '+' + ob.distPct.toFixed(1) + '% dari atas'})`);
+      if (ob.isNear) {
+        return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border whitespace-nowrap bg-sky-500/20 text-sky-300 border-sky-500/40" title="${tip}">OB Test ↑</span>`;
+      }
+      if (ob.distPct > 0) {
+        return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border whitespace-nowrap bg-bgbase text-zinc-400 border-borderdim" title="${tip}">OB +${ob.distPct.toFixed(0)}%</span>`;
+      }
+      return '';
+    }
+
+    function dataStatusBadge(item, includeRetry = false) {
+      if (!item || item.loading || item.dataStatus === 'LOADING') return `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-bgbase border border-borderdim text-zinc-500 animate-pulse-soft">...</span>`;
+      if (item.dataStatus === 'VALID' || item.dataStatus === 'OK') return `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30" title="${escapeAttr(item.endpointUsed)}">VALID ✓</span>`;
+      if (item.dataStatus === 'DATA_WARNING') {
+        const wText = escapeAttr(item.errorMsg || 'Gap / Stale');
+        return `<div class="inline-flex flex-col items-center gap-0.5"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30" title="${wText}">DATA WARNING</span><span class="text-[9px] text-amber-300/80 max-w-[120px] truncate" title="${wText}">${wText}</span></div>`;
+      }
+      if (item.dataStatus === 'BLOCKED') {
+        const wText = escapeAttr(item.errorMsg || 'Gap ≥2 / Sangat Stale');
+        return `<div class="inline-flex flex-col items-center gap-0.5"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30" title="${wText}">BLOCKED</span><span class="text-[9px] text-rose-300/80 max-w-[120px] truncate" title="${wText}">${wText}</span></div>`;
+      }
+      const safeErr = escapeAttr(item.errorMsg);
+      if (item.dataStatus === 'CANCELLED') {
+        return `<div class="inline-flex flex-col items-center gap-0.5"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-zinc-700/40 text-zinc-300 border border-zinc-600/40" title="${safeErr}">CANCELLED</span>${includeRetry ? `<button onclick="retryCoin('${escapeAttr(item.symbol)}', event)" class="text-[10px] text-sky-400 hover:text-sky-300 underline font-semibold cursor-pointer">Retry</button>` : ''}</div>`;
+      }
+      if (item.dataStatus === 'PARTIAL') {
+        return `<div class="inline-flex flex-col items-center gap-0.5"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30" title="${safeErr}">PARTIAL</span>${item.errorMsg ? `<span class="text-[9px] text-amber-300/80 max-w-[110px] truncate" title="${safeErr}">${safeErr}</span>` : ''}${includeRetry ? `<button onclick="retryCoin('${escapeAttr(item.symbol)}', event)" class="text-[10px] text-sky-400 hover:text-sky-300 underline font-semibold cursor-pointer">Retry</button>` : ''}</div>`;
+      }
+      return `<div class="inline-flex flex-col items-center gap-0.5"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30" title="${safeErr}">GAGAL ✗</span>${includeRetry ? `<button onclick="retryCoin('${escapeAttr(item.symbol)}', event)" class="text-[10px] text-sky-400 hover:text-sky-300 underline font-semibold cursor-pointer">Retry</button>` : ''}</div>`;
+    }
+
+    function renderTriggers(triggers, bullOB) {
+      const trigHtml = (triggers || []).map(t => {
+        const cls = t.dir === 'up' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+        return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border whitespace-nowrap ${cls}" title="${escapeAttr(t.desc)}">${t.code}</span>`;
+      }).join('');
+      const obHtml = obBadge(bullOB);
+      if (!trigHtml && !obHtml) return `<span class="text-zinc-500 text-xs">—</span>`;
+      return `<div class="flex flex-wrap gap-1">${trigHtml}${obHtml}</div>`;
+    }
+
+    function renderTrendStatus(tfData) {
+      if (!tfData) return `<span class="text-zinc-600 text-xs">—</span>`;
+      let cls = 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+      if (tfData.status === 'BULLISH') cls = 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+      else if (tfData.status === 'NEUTRAL') cls = 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+      return `<div class="inline-flex items-center gap-1.5">
+        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-bold border whitespace-nowrap ${cls}"><span>${tfData.status}</span><span class="opacity-80 tabular-nums">${tfData.bullCount}/${tfData.maxChecks ?? 5}</span></span>
+        ${regimeBadge(tfData.regime)}
+      </div>`;
+    }
+
+    function getFilteredAndSorted() {
+      const q = searchQuery.trim().toUpperCase();
+      let list = currentPairs
+        .filter(sym => !q || sym.includes(q))
+        .map(sym => resultsMap.get(sym) || { symbol: sym, loading: isScanning, dataStatus: isScanning ? 'LOADING' : 'CANCELLED' });
+
+      list = list.filter(item => {
+        if (!item.loading && item.d1?.regime) {
+          if (regimeFilter === 'exclude_bear' && item.d1.regime === 'Bearish') return false;
+          if (regimeFilter === 'bull_only' && item.d1.regime !== 'Bullish') return false;
+        }
+        if (activeFilter === 'd1_bull') return item.d1?.status === 'BULLISH';
+        if (activeFilter === 'd1_neut') return item.d1?.status === 'NEUTRAL';
+        if (activeFilter === 'w1_bull') return item.w1?.status === 'BULLISH';
+        if (activeFilter === 'both_bull') return item.d1?.status === 'BULLISH' && item.w1?.status === 'BULLISH';
+        if (activeFilter === 'near_ob') return item.d1?.bullOB?.isNear === true;
+        if (activeFilter === 'has_trigger') return (item.d1?.triggers?.length > 0) || (item.w1?.triggers?.length > 0) || item.d1?.bullOB?.isNear;
+        if (activeFilter === 'data_warn') return item.dataStatus === 'DATA_WARNING';
+        if (activeFilter === 'blocked') return item.dataStatus === 'BLOCKED';
+        if (activeFilter === 'failed') return ['ERROR', 'PARTIAL', 'CANCELLED'].includes(item.dataStatus);
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (activeSort === 'd1_score_desc') return (b.d1?.trendscore ?? -1) - (a.d1?.trendscore ?? -1);
+        if (activeSort === 'd1_score_asc') return (a.d1?.trendscore ?? 999) - (b.d1?.trendscore ?? 999);
+        if (activeSort === 'w1_score_desc') return (b.w1?.trendscore ?? -1) - (a.w1?.trendscore ?? -1);
+        if (activeSort === 'w1_score_asc') return (a.w1?.trendscore ?? 999) - (b.w1?.trendscore ?? 999);
+        return a.symbol.localeCompare(b.symbol);
+      });
+      return list;
+    }
+
+    function updateSummaryBar() {
+      const total = currentPairs.length;
+      const ok = currentPairs.filter(s => ['VALID', 'OK'].includes(resultsMap.get(s)?.dataStatus)).length;
+      const warn = currentPairs.filter(s => resultsMap.get(s)?.dataStatus === 'DATA_WARNING').length;
+      const blocked = currentPairs.filter(s => resultsMap.get(s)?.dataStatus === 'BLOCKED').length;
+      const bearSkipped = currentPairs.filter(s => resultsMap.get(s)?.d1?.regime === 'Bearish').length;
+      const nearObCount = currentPairs.filter(s => resultsMap.get(s)?.d1?.bullOB?.isNear).length;
+      const partial = currentPairs.filter(s => resultsMap.get(s)?.dataStatus === 'PARTIAL').length;
+      const err = currentPairs.filter(s => resultsMap.get(s)?.dataStatus === 'ERROR').length;
+      const cancelled = currentPairs.filter(s => resultsMap.get(s)?.dataStatus === 'CANCELLED').length;
+      const pct = total > 0 ? Math.round((ok / total) * 100) : 0;
+
+      const parts = [`${ok}/${total} VALID`];
+      if (regimeFilter === 'exclude_bear' && bearSkipped) parts.push(`${bearSkipped} Bear Skip`);
+      if (nearObCount) parts.push(`${nearObCount} Dekat OB`);
+      if (warn) parts.push(`${warn} Warning`);
+      if (blocked) parts.push(`${blocked} Blocked`);
+      if (partial) parts.push(`${partial} Partial`);
+      if (err) parts.push(`${err} Gagal`);
+      if (cancelled) parts.push(`${cancelled} Batal`);
+      document.getElementById('fetchSummaryText').textContent = parts.join(' • ');
+
+      const badge = document.getElementById('fetchSummaryBadge');
+      if (err === 0 && partial === 0 && cancelled === 0 && ok === total && total > 0) {
+        badge.className = 'px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-400 shrink-0';
+        badge.textContent = '100%';
+      } else if (err > 0) {
+        badge.className = 'px-2 py-0.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-[10px] font-bold text-rose-400 shrink-0';
+        badge.textContent = `${pct}%`;
+      } else {
+        badge.className = 'px-2 py-0.5 rounded-lg bg-bgbase border border-borderdim text-[10px] font-bold text-zinc-300 shrink-0';
+        badge.textContent = `${pct}%`;
+      }
+    }
+
+    function renderAll() {
+      updateSummaryBar();
+      const rows = getFilteredAndSorted();
+      const mobileEl = document.getElementById('mobileCards');
+      const desktopBody = document.getElementById('desktopTableBody');
+      const emptyEl = document.getElementById('emptyState');
+
+      if (rows.length === 0) { mobileEl.innerHTML = ''; desktopBody.innerHTML = ''; emptyEl.classList.remove('hidden'); return; }
+      emptyEl.classList.add('hidden');
+      const canRemove = pairMode === 'watchlist';
+
+      mobileEl.innerHTML = rows.map(item => {
+        const pair = `${escapeAttr(item.symbol.slice(0, -4))}<span class="text-zinc-500 text-xs">/USDT</span>`;
+        const muted = isScoreMuted(item);
+        const d1ScoreCls = (!muted && item.d1) ? scoreColorClass(item.d1.trendscore) : 'text-zinc-500 bg-bgbase border-borderdim';
+        const w1ScoreCls = (!muted && item.w1) ? scoreColorClass(item.w1.trendscore) : 'text-zinc-500 bg-bgbase border-borderdim';
+        const slPrice = item.price !== null && item.price !== undefined ? item.price * (1 - SL_PERCENT) : null;
+        return `
+          <div onclick="openModal('${escapeAttr(item.symbol)}')" class="rounded-2xl bg-cardbg border border-borderdim p-3.5 active:scale-[0.99] transition-all cursor-pointer">
+            <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-borderdim/70">
+              <div>
+                <div class="text-base font-extrabold text-white tracking-tight">${pair}</div>
+                <div class="text-xs text-zinc-400 tabular-nums font-medium">${formatPrice(item.price)} <span class="text-rose-400/90 ml-1.5 font-semibold">SL: ${formatPrice(slPrice)}</span></div>
+              </div>
+              <div class="flex items-center gap-2">
+                ${dataStatusBadge(item, true)}
+                ${canRemove ? `<button onclick="removeCoin('${escapeAttr(item.symbol)}', event)" class="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10" aria-label="Hapus"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>` : ''}
+              </div>
+            </div>
+            ${item.dataStatus === 'ERROR' || item.dataStatus === 'CANCELLED'
+              ? `<div class="pt-2.5 text-xs ${item.dataStatus === 'CANCELLED' ? 'text-zinc-400' : 'text-rose-400'}">${escapeAttr(item.errorMsg)}</div>`
+              : `<div class="space-y-2 pt-2.5">
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="font-bold text-zinc-400 w-7">1D</span>
+                    ${muted ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold border border-zinc-700 text-zinc-500">MUTED</span>` : renderTrendStatus(item.d1)}
+                    <span class="px-2 py-0.5 rounded-lg border font-extrabold tabular-nums text-[11px] ${d1ScoreCls}">${(!muted && item.d1) ? item.d1.trendscore : '—'}</span>
+                    <div class="flex-1 flex justify-end">${muted ? `<span class="text-zinc-600 text-xs">—</span>` : renderTriggers(item.d1?.triggers, item.d1?.bullOB)}</div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="font-bold text-zinc-400 w-7">1W</span>
+                    ${muted ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold border border-zinc-700 text-zinc-500">MUTED</span>` : renderTrendStatus(item.w1)}
+                    <span class="px-2 py-0.5 rounded-lg border font-extrabold tabular-nums text-[11px] ${w1ScoreCls}">${(!muted && item.w1) ? item.w1.trendscore : '—'}</span>
+                    <div class="flex-1 flex justify-end">${muted ? `<span class="text-zinc-600 text-xs">—</span>` : renderTriggers(item.w1?.triggers, item.w1?.bullOB)}</div>
+                  </div>
+                </div>`}
+          </div>`;
+      }).join('');
+
+      desktopBody.innerHTML = rows.map(item => {
+        const pair = `${escapeAttr(item.symbol.slice(0, -4))}<span class="text-zinc-500 text-xs">/USDT</span>`;
+        const muted = isScoreMuted(item);
+        const d1ScoreCls = (!muted && item.d1) ? scoreColorClass(item.d1.trendscore) : 'text-zinc-500 bg-bgbase border-borderdim';
+        const w1ScoreCls = (!muted && item.w1) ? scoreColorClass(item.w1.trendscore) : 'text-zinc-500 bg-bgbase border-borderdim';
+        const slPrice = item.price !== null && item.price !== undefined ? item.price * (1 - SL_PERCENT) : null;
+        return `
+          <tr onclick="openModal('${escapeAttr(item.symbol)}')" class="hover:bg-cardhover transition-colors cursor-pointer">
+            <td class="py-3 px-4"><div class="font-extrabold text-white">${pair}</div><div class="text-xs text-zinc-400 tabular-nums">${formatPrice(item.price)}</div></td>
+            <td class="py-3 px-3 text-right"><div class="text-xs font-bold text-rose-400 tabular-nums">${formatPrice(slPrice)}</div><div class="text-[9px] text-zinc-500">TS: Off</div></td>
+            <td class="py-3 px-3 text-center">${dataStatusBadge(item, true)}</td>
+            <td class="py-3 px-3 border-l border-borderdim/70">${muted ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold border border-zinc-700 text-zinc-500">MUTED</span>` : renderTrendStatus(item.d1)}</td>
+            <td class="py-3 px-3 text-center"><span class="inline-block min-w-[40px] px-2 py-0.5 rounded-lg border font-extrabold tabular-nums text-xs ${d1ScoreCls}">${(!muted && item.d1) ? item.d1.trendscore : '—'}</span></td>
+            <td class="py-3 px-3">${muted ? `<span class="text-zinc-600 text-xs">—</span>` : renderTriggers(item.d1?.triggers, item.d1?.bullOB)}</td>
+            <td class="py-3 px-3 border-l border-borderdim/70">${muted ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold border border-zinc-700 text-zinc-500">MUTED</span>` : renderTrendStatus(item.w1)}</td>
+            <td class="py-3 px-3 text-center"><span class="inline-block min-w-[40px] px-2 py-0.5 rounded-lg border font-extrabold tabular-nums text-xs ${w1ScoreCls}">${(!muted && item.w1) ? item.w1.trendscore : '—'}</span></td>
+            <td class="py-3 px-3">${muted ? `<span class="text-zinc-600 text-xs">—</span>` : renderTriggers(item.w1?.triggers, item.w1?.bullOB)}</td>
+            <td class="py-3 px-3 text-right">${canRemove ? `<button onclick="removeCoin('${escapeAttr(item.symbol)}', event)" class="px-2 py-1 rounded-lg text-xs text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer">Hapus</button>` : `<span class="text-[11px] text-zinc-600">Detail &rarr;</span>`}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // DETAIL MODAL
+    // =========================================================================
+    function renderModalTfColumn(title, tf) {
+      if (!tf) return `<div class="rounded-2xl bg-bgbase border border-borderdim p-4 text-sm text-rose-400">Data ${title} gagal dimuat atau dibatalkan.</div>`;
+      let statusCls = 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+      if (tf.status === 'BULLISH') statusCls = 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+      else if (tf.status === 'NEUTRAL') statusCls = 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+      const scoreCls = scoreColorClass(tf.trendscore);
+      const ob = tf.bullOB;
+      const obHtml = ob
+        ? `<div class="rounded-xl bg-sky-500/10 border border-sky-500/25 px-3 py-2.5 text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-sky-300">Bullish Order Block — ${ob.status.toUpperCase()}${ob.hasFvg ? ' + FVG' : ''}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${ob.isNear ? 'bg-sky-500/25 text-sky-200' : 'bg-bgbase text-zinc-400'}">${ob.inZone ? 'DI ZONA' : (ob.distPct > 0 ? `+${ob.distPct.toFixed(1)}%` : `${ob.distPct.toFixed(1)}%`)}</span>
+            </div>
+            <div class="flex items-center justify-between text-zinc-200 tabular-nums">
+              <span>Zona Entry:</span>
+              <span class="font-bold">${formatPrice(ob.low)} – ${formatPrice(ob.high)}</span>
+            </div>
+            <div class="text-[10px] text-zinc-400">
+              Batas bawah OB (${formatPrice(ob.low)}) berjarak <span class="text-sky-300 font-semibold">${ob.invDistPct.toFixed(1)}%</span> dari harga saat ini
+              ${ob.low > tf.sl12 ? '(lebih rapat dari SL -12%).' : '(lebih dalam dari SL -12%).'}
+            </div>
+          </div>`
+        : `<div class="rounded-xl bg-cardbg border border-borderdim px-3 py-2 text-[11px] text-zinc-500">Tidak ada Bullish Order Block valid dalam ${OB_LOOKBACK} candle terakhir.</div>`;
+
+      return `
+        <div class="rounded-2xl bg-bgbase border border-borderdim p-4 space-y-4">
+          <div class="flex items-center justify-between pb-2.5 border-b border-borderdim gap-2 flex-wrap">
+            <h3 class="text-sm font-extrabold text-white">${title}</h3>
+            <div class="flex items-center gap-1.5">
+              ${regimeBadge(tf.regime)}
+              <span class="px-2 py-0.5 rounded-lg border text-[11px] font-bold ${statusCls}">${tf.status} (${tf.bullCount}/${tf.maxChecks ?? 5})</span>
+              <span class="px-2 py-0.5 rounded-lg border text-xs font-extrabold tabular-nums ${scoreCls}">${tf.trendscore}</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs">
+            <span class="text-rose-300 font-semibold">Referensi SL -12% (Catastrophe Stop)</span>
+            <span class="text-rose-400 font-extrabold tabular-nums">${formatPrice(tf.sl12)}</span>
+          </div>
+          ${obHtml}
+          <div>
+            <div class="text-[11px] uppercase tracking-wider font-bold text-zinc-400 mb-2">Kolom 1 — Status Tren (Indikator Wajib)</div>
+            <div class="space-y-1.5">${tf.checklist.map(c => `<div class="flex items-start justify-between gap-2 text-xs bg-cardbg rounded-xl px-3 py-2 border border-borderdim"><div><div class="font-semibold text-zinc-200">${c.name}</div><div class="text-[11px] text-zinc-400">${escapeAttr(c.detail)}</div></div><span class="font-extrabold text-sm shrink-0 ${!c.available ? 'text-zinc-500' : (c.pass ? 'text-emerald-400' : 'text-rose-400')}">${!c.available ? '—' : (c.pass ? '✓' : '✗')}</span></div>`).join('')}</div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-2"><span class="text-[11px] uppercase tracking-wider font-bold text-zinc-400">Kolom 2 — Trendscore (6 Pilar)</span><span class="text-xs font-extrabold tabular-nums text-white">${tf.trendscore} / 100</span></div>
+            <div class="space-y-2">${tf.pillars.map(p => `<div><div class="flex items-center justify-between text-xs mb-0.5"><span class="font-medium text-zinc-200">${p.name}</span><span class="tabular-nums font-bold text-zinc-100">${p.score} <span class="text-zinc-500">/ ${p.max}</span></span></div><div class="w-full h-1.5 bg-cardbg rounded-full overflow-hidden"><div class="h-full bg-sky-400 rounded-full" style="width: ${(p.score / p.max) * 100}%"></div></div><div class="text-[10px] text-zinc-500 mt-0.5">${escapeAttr(p.desc)}</div></div>`).join('')}</div>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider font-bold text-zinc-400 mb-2">Kolom 3 — Trigger Breakout (Independen)</div>
+            ${tf.triggers.length === 0 ? `<div class="text-xs text-zinc-500 bg-cardbg rounded-xl px-3 py-2 border border-borderdim">Tidak ada breakout atau squeeze release pada candle ini.</div>` : `<div class="space-y-1.5">${tf.triggers.map(t => `<div class="flex items-center justify-between gap-2 text-xs rounded-xl px-3 py-2 border ${t.dir === 'up' ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300' : 'bg-rose-500/10 border-rose-500/25 text-rose-300'}"><span class="font-bold">${t.code}</span><span class="text-[11px] opacity-90">${escapeAttr(t.desc)}</span></div>`).join('')}</div>`}
+          </div>
+        </div>`;
+    }
+
+    function openModal(symbol) {
+      const item = resultsMap.get(symbol);
+      if (!item) return;
+      selectedSymbol = symbol;
+      const slPrice = item.price !== null && item.price !== undefined ? item.price * (1 - SL_PERCENT) : null;
+      document.getElementById('modalTitle').textContent = `${symbol.slice(0, -4)}/USDT`;
+      document.getElementById('modalSubtitle').textContent = `Harga: ${formatPrice(item.price)} • SL -12%: ${formatPrice(slPrice)} • Mode: ${item.candleMode || (useClosedCandle ? 'Closed' : 'Live')}${item.endpointUsed ? ` • ${item.endpointUsed}` : ''}`;
+
+      const badge = document.getElementById('modalDataBadge');
+      if (item.dataStatus === 'VALID' || item.dataStatus === 'OK') { badge.textContent = 'VALID ✓'; badge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'; }
+      else if (item.dataStatus === 'DATA_WARNING') { badge.textContent = item.errorMsg ? `DATA WARNING (${item.errorMsg})` : 'DATA WARNING'; badge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30'; }
+      else if (item.dataStatus === 'BLOCKED') { badge.textContent = item.errorMsg ? `BLOCKED (${item.errorMsg})` : 'BLOCKED'; badge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30'; }
+      else if (item.dataStatus === 'PARTIAL') { badge.textContent = item.errorMsg ? `PARTIAL (${item.errorMsg})` : 'PARTIAL'; badge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30'; }
+      else if (item.dataStatus === 'CANCELLED') { badge.textContent = 'CANCELLED'; badge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-zinc-700/40 text-zinc-300 border border-zinc-600/40'; }
+      else { badge.textContent = 'GAGAL ✗'; badge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30'; }
+
+      document.getElementById('modalRemoveBtn').classList.toggle('hidden', !watchlist.includes(symbol));
+      document.getElementById('modalBody').innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${renderModalTfColumn('Timeframe 1D (Harian)', item.d1)}${renderModalTfColumn('Timeframe 1W (Mingguan)', item.w1)}</div>`;
+      document.getElementById('detailModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() { document.getElementById('detailModal').classList.add('hidden'); document.body.style.overflow = ''; selectedSymbol = null; }
+    document.getElementById('detailModal').addEventListener('click', (e) => { if (e.target.id === 'detailModal') closeModal(); });
+    document.getElementById('modalRemoveBtn').addEventListener('click', () => { if (selectedSymbol) { const s = selectedSymbol; closeModal(); removeCoin(s); } });
+
+    // =========================================================================
+    // EVENTS
+    // =========================================================================
+    function removeCoin(symbol, event) {
+      if (event) event.stopPropagation();
+      watchlist = watchlist.filter(s => s !== symbol); saveWatchlist();
+      if (pairMode === 'watchlist') { currentPairs = [...watchlist]; resultsMap.delete(symbol); }
+      renderAll(); showToast(`${symbol} dihapus dari Watchlist.`, 'info');
+    }
+
+    document.getElementById('addCoinForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('coinInput');
+      let sym = input.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!sym) return;
+      if (!sym.endsWith('USDT')) sym += 'USDT';
+      input.value = '';
+      if (!watchlist.includes(sym)) { watchlist.push(sym); saveWatchlist(); }
+      if (!currentPairs.includes(sym)) currentPairs.push(sym);
+      if (isScanning) { renderAll(); showToast(`${sym} ditambahkan ke Watchlist. Tunggu scan utama selesai.`, 'info'); return; }
+      const mySession = ++scanSessionId;
+      if (activeSessionController) activeSessionController.abort();
+      activeSessionController = new AbortController();
+      renderAll();
+      await scanSingleCoin(sym, mySession, useClosedCandle, activeSessionController.signal);
+      if (mySession !== scanSessionId) return;
+      activeSessionController = null; renderAll();
+      const res = resultsMap.get(sym);
+      if (res?.dataStatus === 'VALID') showToast(`${sym} ditambahkan & VALID.`, 'success');
+      else if (res?.dataStatus === 'DATA_WARNING') showToast(`${sym} ditambahkan dengan DATA WARNING: ${res.errorMsg}`, 'warn');
+      else showToast(`${sym} gagal ditarik: ${res?.errorMsg}`, 'error');
+    });
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => { pairMode = btn.dataset.mode; updateModeButtonsUI(); startScan(); });
+    });
+    document.getElementById('minVolSelect').addEventListener('change', (e) => { minQuoteVol = Number(e.target.value) || 0; if (pairMode !== 'watchlist') startScan(); });
+    document.getElementById('regimeFilterSelect').addEventListener('change', (e) => { regimeFilter = e.target.value; renderAll(); });
+    document.querySelectorAll('.filter-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-chip').forEach(b => { b.className = 'filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-bgbase text-zinc-300 border-borderdim hover:border-zinc-500'; });
+        btn.className = 'filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-zinc-100 text-bgbase border-zinc-100';
+        renderAll();
+      });
+    });
+    document.getElementById('searchInput').addEventListener('input', (e) => { searchQuery = e.target.value; renderAll(); });
+    document.getElementById('sortSelect').addEventListener('change', (e) => { activeSort = e.target.value; renderAll(); });
+
+    window.addEventListener('DOMContentLoaded', () => { renderAll(); startScan(); });
+  </script>
+</body>
+</html>
