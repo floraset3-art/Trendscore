@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DYOR/QC Trend Scanner (4H &amp; 1D) — v6.2</title>
+  <title>DYOR/QC Trend Scanner (4H &amp; 1D) — v6.4</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -50,17 +50,17 @@
         <div>
           <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white leading-tight">
             DYOR/QC Trend Scanner <span class="text-sky-400">(4H &amp; 1D)</span>
-            <span class="ml-1.5 align-middle text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">v6.2 SSL</span>
+            <span class="ml-1.5 align-middle text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">v6.4 SSL</span>
           </h1>
           <p class="text-[11px] sm:text-xs text-zinc-400">
-            SSL 4H (HMA 15) &bull; CM MA 9 (Hijau) &bull; 1D Regime (Opsional) &bull; Entry Distance / Risk / RVOL / RSI / S/R / OB Display
+            Aturan Seragam 4H &amp; 1D (3/3): Price &gt; EMA 9 &gt; EMA 21 &bull; SSL BUY (HMA 15) &bull; EMA 9 Hijau &bull; Entry Distance / Risk / RVOL / RSI / S/R / OB Display
           </p>
         </div>
       </div>
 
       <!-- Header Actions -->
       <div class="flex flex-wrap items-center gap-2">
-        <button id="selfTestBtn" onclick="runSelfTest()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cardbg hover:bg-cardhover border border-borderdim text-xs font-semibold text-sky-300 transition-all cursor-pointer" title="Jalankan verifikasi deterministik SSL, HMA, CM MA 9, dan OB">
+        <button id="selfTestBtn" onclick="runSelfTest()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cardbg hover:bg-cardhover border border-borderdim text-xs font-semibold text-sky-300 transition-all cursor-pointer" title="Jalankan verifikasi deterministik SSL, HMA, EMA 9, dan OB">
           <span>Self-Test</span>
         </button>
 
@@ -174,7 +174,7 @@
       <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 xl:pb-0">
           <button data-filter="all" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-zinc-100 text-bgbase border-zinc-100">Semua</button>
-          <button data-filter="ssl_buy_ready" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-bold border transition-all shrink-0 cursor-pointer bg-bgbase text-sky-300 border-sky-500/40 hover:border-sky-400">SSL BUY Ready (2/2)</button>
+          <button data-filter="ssl_buy_ready" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-bold border transition-all shrink-0 cursor-pointer bg-bgbase text-sky-300 border-sky-500/40 hover:border-sky-400">SSL BUY Ready (3/3)</button>
           <button data-filter="ssl_buy_trig" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-bgbase text-emerald-300 border-borderdim hover:border-emerald-500/40">Fresh BUY Trigger</button>
           <button data-filter="ssl_sell" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-bgbase text-rose-300 border-borderdim hover:border-rose-500/40">SSL SELL</button>
           <button data-filter="near_entry" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-bgbase text-zinc-300 border-borderdim hover:border-emerald-500/40">Entry: Near</button>
@@ -198,7 +198,7 @@
             <label for="sortSelect" class="text-xs text-zinc-400 shrink-0">Urutkan:</label>
             <select id="sortSelect" class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl bg-bgbase border border-borderdim text-xs font-medium text-zinc-200 focus:outline-none focus:border-emerald-500/60 cursor-pointer">
               <option value="ssl_priority">Prioritas SSL BUY Ready</option>
-              <option value="h4_score_desc">4H Score (Tertinggi)</option>
+              <option value="h4_score_desc" selected>4H Score (Tertinggi)</option>
               <option value="h4_dist_asc">Entry Distance (Terdekat)</option>
               <option value="h4_rvol_desc">RVOL 4H (Tertinggi)</option>
               <option value="d1_score_desc">1D Score (Tertinggi)</option>
@@ -221,7 +221,7 @@
               <th class="py-3 px-4 font-bold">Pair / Harga</th>
               <th class="py-3 px-3 font-bold text-right text-rose-300">SL -12%</th>
               <th class="py-3 px-3 font-bold text-center">Data</th>
-              <th class="py-3 px-3 font-bold border-l border-borderdim/70 text-sky-300">4H Sinyal (SSL+CM9)</th>
+              <th class="py-3 px-3 font-bold border-l border-borderdim/70 text-sky-300">4H Sinyal (SSL+EMA9)</th>
               <th class="py-3 px-3 font-bold text-center">Entry / Risk</th>
               <th class="py-3 px-3 font-bold text-center">RSI / RVOL</th>
               <th class="py-3 px-3 font-bold">4H Trigger / OB</th>
@@ -242,8 +242,8 @@
     <!-- Footer Note -->
     <footer class="mt-8 rounded-2xl bg-cardbg/70 border border-borderdim p-4 text-center text-xs text-zinc-400 leading-relaxed space-y-1">
       <p class="font-semibold text-zinc-200">
-        Aturan Final v6.2 (1:1 Pine Script):
-        <span class="text-sky-300">BUY 4H</span> = SSL 4H (HMA 15) BUY &amp; CM MA 9 Hijau (+ 1D ≠ Bearish jika aktif) &bull;
+        Aturan Final v6.4 (1:1 Pine Script):
+        <span class="text-sky-300">BUY 4H / BULL 1D (3/3)</span> = Price &gt; EMA 9 &gt; EMA 21 &amp; SSL BUY (HMA 15) &amp; EMA 9 Hijau &bull;
         <span class="text-rose-400">SELL 4H</span> = Bebas ikut SSL 4H (crossunder) &bull;
         <span class="text-amber-300">Display Saja:</span> Entry Distance, Risk Level, RSI, RVOL, S/R, Breakout, SQZ, Bullish OB
       </p>
@@ -277,7 +277,7 @@
   <div id="selfTestModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="w-full max-w-2xl bg-cardbg border border-borderdim rounded-3xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="px-5 py-4 border-b border-borderdim flex items-center justify-between bg-bgbase/80">
-        <h2 class="text-base sm:text-lg font-extrabold text-white">Automated Indicator Self-Test (v6.2 SSL)</h2>
+        <h2 class="text-base sm:text-lg font-extrabold text-white">Automated Indicator Self-Test (v6.4 SSL)</h2>
         <button onclick="document.getElementById('selfTestModal').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold cursor-pointer">Close</button>
       </div>
       <div id="selfTestBody" class="p-5 overflow-y-auto space-y-2 text-xs"></div>
@@ -286,7 +286,7 @@
 
   <script>
     // =========================================================================
-    // CONFIGURATION & STATE (v6.2 — 4H & 1D + SSL Hybrid + CM MA 9)
+    // CONFIGURATION & STATE (v6.4 — 4H & 1D + SSL Hybrid + EMA 9)
     // =========================================================================
     const ENDPOINT_HOSTS = [
       'https://data-api.binance.vision',
@@ -314,10 +314,10 @@
     const BATCH_SIZE = 3;
     const BATCH_DELAY_MS = 350;
 
-    // SSL Hybrid + CM MA 9 Parameters (1:1 with Pine Script)
+    // SSL Hybrid + EMA 9 Parameters
     const SSL_EXIT_LEN = 15;     // HMA 15
     const BASELINE_LEN = 60;     // HMA 60
-    const CM_MA_LEN = 9;         // SMA 9
+    const CM_MA_LEN = 9;         // EMA 9
     const CM_SMOOTHE = 2;        // Color smoothing
     const ATR_LEN = 14;          // WMA 14 (matching Pine default)
     const RISK_LOOKBACK = 100;   // PercentRank lookback
@@ -332,7 +332,7 @@
     let strictMode = false;
     let activeFilter = 'all';
     let searchQuery = '';
-    let activeSort = 'ssl_priority';
+    let activeSort = 'h4_score_desc';
     let activeEndpointIndex = 0;
     let selectedSymbol = null;
     let isScanning = false;
@@ -504,7 +504,7 @@
     }
 
     // =========================================================================
-    // TECHNICAL INDICATORS (PURE JS + 1:1 PINE SCRIPT SSL & CM MA 9)
+    // TECHNICAL INDICATORS (PURE JS + 1:1 PINE SCRIPT SSL & EMA 9)
     // =========================================================================
     function calcSMA(values, period) {
       const out = new Array(values.length).fill(null);
@@ -617,7 +617,7 @@
       return total > 0 ? (count / total) * 100 : null;
     }
 
-    // 1:1 Pine Script SSL Hybrid Exit (HMA 15) + CM MA 9 + Baseline (HMA 60)
+    // 1:1 Pine Script SSL Hybrid Exit (HMA 15) + EMA 9 Slope + Baseline (HMA 60)
     function calcSSLHybridAndCM9(highs, lows, closes) {
       const n = closes.length;
       const idx = n - 1;
@@ -641,7 +641,7 @@
       }
 
       const bbmc = calcHMA(closes, BASELINE_LEN);
-      const cmOut = calcSMA(closes, CM_MA_LEN);
+      const cmOut = calcEMA(closes, CM_MA_LEN);
       const atrWma = calcATR_WMA(highs, lows, closes, ATR_LEN);
 
       const cmUpArr = new Array(n).fill(false);
@@ -656,7 +656,7 @@
       const rawCrossShort = sslExit[idx] !== null && sslExit[prevIdx] !== null &&
                             sslExit[prevIdx] <= closes[prevIdx] && sslExit[idx] > closes[idx];
 
-      // State-based BUY trigger (menunggu close > sslExit DAN CM MA 9 hijau)
+      // State-based BUY trigger (menunggu close > sslExit DAN EMA 9 hijau)
       const buyWaitCurr = sslExit[idx] !== null && closes[idx] > sslExit[idx] && cmUpArr[idx];
       const buyWaitPrev = sslExit[prevIdx] !== null && closes[prevIdx] > sslExit[prevIdx] && cmUpArr[prevIdx];
       const sslBuyWaitTrigger = buyWaitCurr && !buyWaitPrev;
@@ -854,14 +854,16 @@
       return null;
     }
 
-    function classifyRegime(adx, ema50, ema200) {
-      if (adx !== null && adx < 20) return 'Sideways';
-      if (ema50 !== null && ema200 !== null) return ema50 > ema200 ? 'Bullish' : 'Bearish';
+    function classifyRegime(price, ema9, ema21, sslIsBuy, ema9Up) {
+      if (Number.isFinite(price) && Number.isFinite(ema9) && Number.isFinite(ema21)) {
+        if (price > ema9 && ema9 > ema21 && sslIsBuy && ema9Up) return 'Bullish';
+        if (price < ema9 && ema9 < ema21 && !sslIsBuy && !ema9Up) return 'Bearish';
+      }
       return 'Sideways';
     }
 
     // =========================================================================
-    // TIMEFRAME ANALYSIS (v6.2)
+    // TIMEFRAME ANALYSIS (v6.4)
     // =========================================================================
     function analyzeTimeframe(rawKlines, lockedClosedCandle, interval = '4h') {
       const sanitized = sanitizeKlines(rawKlines);
@@ -879,7 +881,7 @@
       const idx = n - 1, prevIdx = n - 2;
       const price = closes[idx], open = opens[idx], isGreen = price >= open;
 
-      // 1. SSL Hybrid + CM MA 9 (1:1 Pine Script)
+      // 1. SSL Hybrid + EMA 9
       const ssl = calcSSLHybridAndCM9(highs, lows, closes);
 
       // 2. S/R 20-bar (Display Only)
@@ -889,7 +891,7 @@
         if (highs[i] > res20) res20 = highs[i];
       }
 
-      // 3. Trendscore 6 Pillars + Regime (ADX + EMA50/200)
+      // 3. Trendscore 6 Pillars + Regime (Price > EMA9 > EMA21 + SSL BUY + EMA9 Hijau)
       const ribbonPeriods = [5, 10, 20, 50, 100, 200];
       const ribbonVals = {};
       let priceAboveRibbon = 0, validRibbon = 0;
@@ -925,7 +927,9 @@
         if (pDI > mDI) { p3Score = 11; p3Desc = `Condong Naik (ADX ${adx.toFixed(1)})`; }
         else { p3Score = 4; p3Desc = `Condong Turun (ADX ${adx.toFixed(1)})`; }
       }
-      const regime = classifyRegime(adxObj.adx, ribbonVals[50], ribbonVals[200]);
+      const ema9Val = calcEMA(closes, 9)[idx];
+      const ema21Val = calcEMA(closes, 21)[idx];
+      const regime = classifyRegime(price, ema9Val, ema21Val, ssl.sslIsBuy, ssl.cmUp);
 
       const rsi = calcRSI(closes, 14)[idx] ?? 50;
       let p4Score = 4, p4Desc = `RSI ${rsi.toFixed(1)}`;
@@ -1009,6 +1013,7 @@
 
       return {
         price, sl12: price * (1 - SL_PERCENT),
+        ema9: ema9Val, ema21: ema21Val,
         ssl, regime, adx: adxObj.adx,
         rsi, rvol, macdHist: histVal, sup20, res20, sqzStatus,
         trendscore, pillars, triggers, bullOB, integrity,
@@ -1016,25 +1021,20 @@
       };
     }
 
-    // Evaluate Mandatory BUY Conditions (2/2 for Pure 4H, 3/3 with 1D Regime) — Entry Distance is DISPLAY ONLY
+    // Evaluate Mandatory BUY Conditions (3/3 Seragam) — Entry Distance is DISPLAY ONLY
     function evaluateBuyReadiness(h4, d1) {
-      if (!h4) return { ready: false, count: 0, total: regimeFilter === 'pure_4h' ? 2 : 3, checks: [] };
-      const isPure4h = regimeFilter === 'pure_4h';
-      const c1 = h4.ssl.sslIsBuy;
-      const c2 = h4.ssl.cmUp;
+      if (!h4) return { ready: false, count: 0, total: 3, checks: [] };
+      const c1 = Number.isFinite(h4.ema9) && Number.isFinite(h4.ema21) && h4.price > h4.ema9 && h4.ema9 > h4.ema21;
+      const c2 = h4.ssl.sslIsBuy;
+      const c3 = h4.ssl.cmUp;
       const checks = [
-        { label: 'SSL 4H (HMA 15) BUY', pass: c1, detail: c1 ? `Close > ${formatPrice(h4.ssl.sslExit)}` : `Close ≤ ${formatPrice(h4.ssl.sslExit)}` },
-        { label: 'CM MA 9 Hijau', pass: c2, detail: c2 ? `SMA 9 Naik (${formatPrice(h4.ssl.cmMa9)})` : `SMA 9 Turun (${formatPrice(h4.ssl.cmMa9)})` }
+        { label: 'Golden Alignment (Price > EMA 9 > EMA 21)', pass: c1, detail: c1 ? `${formatPrice(h4.price)} > ${formatPrice(h4.ema9)} > ${formatPrice(h4.ema21)}` : `EMA 9: ${formatPrice(h4.ema9)} | EMA 21: ${formatPrice(h4.ema21)}` },
+        { label: 'SSL 4H (HMA 15) BUY', pass: c2, detail: c2 ? `Close > ${formatPrice(h4.ssl.sslExit)}` : `Close ≤ ${formatPrice(h4.ssl.sslExit)}` },
+        { label: 'EMA 9 Hijau', pass: c3, detail: c3 ? `EMA 9 Naik (${formatPrice(h4.ssl.cmMa9)})` : `EMA 9 Turun (${formatPrice(h4.ssl.cmMa9)})` }
       ];
-      let ready = c1 && c2;
-      if (!isPure4h) {
-        const d1Reg = d1 ? d1.regime : 'N/A';
-        const c3 = d1 ? d1.regime !== 'Bearish' : false;
-        checks.push({ label: '1D Regime ≠ Bearish', pass: c3, detail: `1D Regime: ${d1Reg}` });
-        ready = ready && c3;
-      }
+      const ready = c1 && c2 && c3;
       const count = checks.filter(x => x.pass).length;
-      return { ready, count, total: checks.length, checks };
+      return { ready, count, total: 3, checks };
     }
 
     // =========================================================================
@@ -1254,7 +1254,7 @@
       const upH = upC.map(v => v + 0.3);
       const upL = upC.map(v => v - 0.3);
       const sslUp = calcSSLHybridAndCM9(upH, upL, upC);
-      assert('SSL Hybrid (HMA 15) + CM MA 9 = BUY di Uptrend', sslUp.sslIsBuy && sslUp.cmUp, `sslIsBuy=${sslUp.sslIsBuy}, cmUp=${sslUp.cmUp}, dist=${sslUp.entryDistance}`);
+      assert('SSL Hybrid (HMA 15) + EMA 9 = BUY di Uptrend', sslUp.sslIsBuy && sslUp.cmUp, `sslIsBuy=${sslUp.sslIsBuy}, cmUp=${sslUp.cmUp}, dist=${sslUp.entryDistance}`);
 
       const dnC = Array.from({ length: nSsl }, (_, i) => 200 - i * 0.5);
       const dnH = dnC.map(v => v + 0.3);
@@ -1263,8 +1263,9 @@
       assert('SSL Hybrid (HMA 15) = SELL di Downtrend', sslDn.sslIsSell && !sslDn.cmUp, `sslIsSell=${sslDn.sslIsSell}, cmUp=${sslDn.cmUp}`);
 
       assert('RSI (14) Strict Uptrend = 100', calcRSI(Array.from({ length: 30 }, (_, i) => 100 + i), 14)[29] === 100, '100');
-      assert('Regime: ADX < 20 = Sideways', classifyRegime(15, 100, 120) === 'Sideways', 'OK');
-      assert('Regime: ADX ≥ 20 & EMA50 < EMA200 = Bearish', classifyRegime(25, 100, 120) === 'Bearish', 'OK');
+      assert('Regime: 3/3 Bullish (GA + SSL BUY + EMA9 Hijau)', classifyRegime(120, 110, 100, true, true) === 'Bullish', 'OK');
+      assert('Regime: 3/3 Bearish', classifyRegime(90, 100, 110, false, false) === 'Bearish', 'OK');
+      assert('Regime: Belum Lengkap = Sideways', classifyRegime(120, 110, 100, true, false) === 'Sideways', 'OK');
 
       const body = document.getElementById('selfTestBody');
       const passed = checks.filter(x => x.pass).length;
@@ -1342,8 +1343,8 @@
       }
 
       const cmDot = ssl.cmUp
-        ? `<span class="inline-flex items-center gap-1 text-[9px] font-bold text-lime-400"><span class="w-1.5 h-1.5 rounded-full bg-lime-400"></span>CM9</span>`
-        : `<span class="inline-flex items-center gap-1 text-[9px] font-semibold text-rose-400/80"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>CM9</span>`;
+        ? `<span class="inline-flex items-center gap-1 text-[9px] font-bold text-lime-400"><span class="w-1.5 h-1.5 rounded-full bg-lime-400"></span>EMA9</span>`
+        : `<span class="inline-flex items-center gap-1 text-[9px] font-semibold text-rose-400/80"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>EMA9</span>`;
 
       return `<div class="inline-flex items-center gap-1.5 flex-wrap">${mainBadge}${cmDot}</div>`;
     }
@@ -1383,9 +1384,9 @@
         .map(sym => resultsMap.get(sym) || { symbol: sym, loading: isScanning, dataStatus: isScanning ? 'LOADING' : 'CANCELLED' });
 
       list = list.filter(item => {
-        if (!item.loading && item.d1?.regime) {
-          if (regimeFilter === 'exclude_bear' && item.d1.regime === 'Bearish') return false;
-          if (regimeFilter === 'bull_only' && item.d1.regime !== 'Bullish') return false;
+        if (!item.loading) {
+          if (regimeFilter === 'exclude_bear' && (!item.d1?.regime || item.d1.regime === 'Bearish')) return false;
+          if (regimeFilter === 'bull_only' && item.d1?.regime !== 'Bullish') return false;
         }
         if (activeFilter === 'ssl_buy_ready') return evaluateBuyReadiness(item.h4, item.d1).ready === true;
         if (activeFilter === 'ssl_buy_trig') return item.h4?.ssl?.sslBuyWaitTrigger === true;
@@ -1427,7 +1428,7 @@
       const pct = total > 0 ? Math.round((ok / total) * 100) : 0;
 
       const parts = [`${ok}/${total} VALID`];
-      if (readyCount) parts.push(`${readyCount} READY (${regimeFilter === 'pure_4h' ? '2/2' : '3/3'})`);
+      if (readyCount) parts.push(`${readyCount} READY (3/3)`);
       if (regimeFilter === 'exclude_bear' && bearSkipped) parts.push(`${bearSkipped} 1D Bear Skip`);
       if (nearObCount) parts.push(`${nearObCount} Dekat OB`);
       if (warn) parts.push(`${warn} Warn`);
@@ -1550,16 +1551,16 @@
               <div class="font-bold tabular-nums ${ssl.sslIsBuy ? 'text-sky-300' : 'text-rose-400'}">${formatPrice(ssl.sslExit)} (${ssl.sslIsBuy ? 'BUY' : 'SELL'})</div>
             </div>
             <div class="rounded-xl bg-cardbg border border-borderdim p-2.5">
-              <div class="text-[10px] text-zinc-500">CM MA 9 (SMA 9)</div>
+              <div class="text-[10px] text-zinc-500">EMA 9 (Slope Hijau)</div>
               <div class="font-bold tabular-nums ${ssl.cmUp ? 'text-lime-400' : 'text-rose-400'}">${formatPrice(ssl.cmMa9)} (${ssl.cmUp ? 'Hijau' : 'Merah'})</div>
             </div>
             <div class="rounded-xl bg-cardbg border border-borderdim p-2.5">
               <div class="text-[10px] text-zinc-500">Entry Distance (Display Only)</div>
-              <div class="font-bold flex items-center gap-1.5 mt-0.5">${entryBadge(ssl.entryDistance, ssl.distAtr)} <span class="text-zinc-400 tabular-nums text-[10px]">${Number.isFinite(ssl.distAtr) ? ssl.distAtr.toFixed(2) + ' ATR' : '—'}</span></div>
+              <div class="font-bold flex items-center gap-1.5 mt-0.5">${entryBadge(ssl.entryDistance, ssl.distAtr)} <span class="text-zinc-400 tabular-nums text-[10px]">${ssl.distAtr !== null ? ssl.distAtr.toFixed(2) + ' ATR' : '—'}</span></div>
             </div>
             <div class="rounded-xl bg-cardbg border border-borderdim p-2.5">
               <div class="text-[10px] text-zinc-500">Risk Level (Display Only)</div>
-              <div class="font-bold flex items-center gap-1.5 mt-0.5">${riskBadge(ssl.riskLevel, ssl.atrPct)} <span class="text-zinc-400 tabular-nums text-[10px]">${Number.isFinite(ssl.atrPct) ? Math.round(ssl.atrPct) + '%ile' : '—'}</span></div>
+              <div class="font-bold flex items-center gap-1.5 mt-0.5">${riskBadge(ssl.riskLevel, ssl.atrPct)} <span class="text-zinc-400 tabular-nums text-[10px]">${ssl.atrPct !== null ? Math.round(ssl.atrPct) + '%ile' : '—'}</span></div>
             </div>
           </div>
 
@@ -1599,8 +1600,8 @@
       const checklistHtml = buyEval.checks.length > 0 ? `
         <div class="rounded-2xl bg-bgbase border ${buyEval.ready ? 'border-sky-500/40' : 'border-borderdim'} p-3.5">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-white">Checklist Syarat Wajib BUY (${regimeFilter === 'pure_4h' ? 'Pure 4H' : '4H + 1D'})</span>
-            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${buyEval.ready ? 'bg-sky-400 text-bgbase' : 'bg-cardbg text-zinc-300 border border-borderdim'}">${buyEval.ready ? `ALL PASS (${buyEval.total}/${buyEval.total})` : `${buyEval.count}/${buyEval.total} PASS`}</span>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-white">Checklist Syarat Wajib BUY (3/3 Seragam)</span>
+            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${buyEval.ready ? 'bg-sky-400 text-bgbase' : 'bg-cardbg text-zinc-300 border border-borderdim'}">${buyEval.ready ? 'ALL PASS (3/3)' : `${buyEval.count}/3 PASS`}</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${buyEval.checks.map(c => `
             <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-cardbg border border-borderdim text-xs">
@@ -1660,7 +1661,7 @@
     document.getElementById('regimeFilterSelect').addEventListener('change', (e) => {
       regimeFilter = e.target.value;
       const chip = document.querySelector('[data-filter="ssl_buy_ready"]');
-      if (chip) chip.textContent = regimeFilter === 'pure_4h' ? 'SSL BUY Ready (2/2)' : 'SSL BUY Ready (3/3)';
+      if (chip) chip.textContent = 'SSL BUY Ready (3/3)';
       renderAll();
     });
     document.querySelectorAll('.filter-chip').forEach(btn => {
