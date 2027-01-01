@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DYOR/QC Trend Scanner (4H &amp; 1D) — v5.8</title>
+  <title>DYOR/QC Trend Scanner (4H &amp; 1D) — v6.0</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -50,10 +50,10 @@
         <div>
           <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white leading-tight">
             DYOR/QC Trend Scanner <span class="text-sky-400">(4H &amp; 1D)</span>
-            <span class="ml-1.5 align-middle text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">v5.8 SSL</span>
+            <span class="ml-1.5 align-middle text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">v6.0 SSL</span>
           </h1>
           <p class="text-[11px] sm:text-xs text-zinc-400">
-            SSL 4H (HMA 15) &bull; CM MA 9 (Hijau) &bull; Entry Distance (Near &lt; 1 ATR) &bull; 1D Regime (Exclude Bearish) &bull; Risk / RVOL / RSI / S/R / OB Display
+            SSL 4H (HMA 15) &bull; CM MA 9 (Hijau) &bull; 1D Regime (Opsional) &bull; Entry Distance / Risk / RVOL / RSI / S/R / OB Display
           </p>
         </div>
       </div>
@@ -156,6 +156,7 @@
           <div class="flex items-center gap-1.5 ml-0 sm:ml-2 mt-1 sm:mt-0">
             <label for="regimeFilterSelect" class="text-[11px] text-amber-400 font-bold">1D Regime:</label>
             <select id="regimeFilterSelect" class="px-2.5 py-1.5 rounded-xl bg-bgbase border border-amber-500/40 text-xs font-bold text-amber-200 focus:outline-none focus:border-amber-400 cursor-pointer">
+              <option value="pure_4h">Pure 4H (No 1D Filter)</option>
               <option value="exclude_bear" selected>Exclude Bearish (Rekomendasi)</option>
               <option value="all">All Regimes</option>
               <option value="bull_only">Bullish Only</option>
@@ -173,7 +174,7 @@
       <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 xl:pb-0">
           <button data-filter="all" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-zinc-100 text-bgbase border-zinc-100">Semua</button>
-          <button data-filter="ssl_buy_ready" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-bold border transition-all shrink-0 cursor-pointer bg-bgbase text-sky-300 border-sky-500/40 hover:border-sky-400">SSL BUY Ready (4/4)</button>
+          <button data-filter="ssl_buy_ready" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-bold border transition-all shrink-0 cursor-pointer bg-bgbase text-sky-300 border-sky-500/40 hover:border-sky-400">SSL BUY Ready (3/3)</button>
           <button data-filter="ssl_buy_trig" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-bgbase text-emerald-300 border-borderdim hover:border-emerald-500/40">Fresh BUY Trigger</button>
           <button data-filter="ssl_sell" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-bgbase text-rose-300 border-borderdim hover:border-rose-500/40">SSL SELL</button>
           <button data-filter="near_entry" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-bgbase text-zinc-300 border-borderdim hover:border-emerald-500/40">Entry: Near</button>
@@ -241,10 +242,10 @@
     <!-- Footer Note -->
     <footer class="mt-8 rounded-2xl bg-cardbg/70 border border-borderdim p-4 text-center text-xs text-zinc-400 leading-relaxed space-y-1">
       <p class="font-semibold text-zinc-200">
-        Aturan Final v5.8 (1:1 Pine Script):
-        <span class="text-sky-300">BUY 4H</span> = SSL 4H (HMA 15) BUY &amp; CM MA 9 Hijau &amp; Entry Near (&lt;1 ATR) &amp; 1D ≠ Bearish &bull;
+        Aturan Final v6.0 (1:1 Pine Script):
+        <span class="text-sky-300">BUY 4H</span> = SSL 4H (HMA 15) BUY &amp; CM MA 9 Hijau (+ 1D ≠ Bearish jika aktif) &bull;
         <span class="text-rose-400">SELL 4H</span> = Bebas ikut SSL 4H (crossunder) &bull;
-        <span class="text-amber-300">Display Saja:</span> Risk Level, RSI, RVOL, S/R, Breakout, SQZ, Bullish OB
+        <span class="text-amber-300">Display Saja:</span> Entry Distance, Risk Level, RSI, RVOL, S/R, Breakout, SQZ, Bullish OB
       </p>
       <p class="text-[11px] text-zinc-500">
         Locked candle mode per sesi &bull; AbortController Stop Scan &bull; Exponential Backoff 429/418 &bull; Validasi OHLCV penuh (4H = 14.400.000 ms) &bull; Self-Test Indikator.
@@ -276,7 +277,7 @@
   <div id="selfTestModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="w-full max-w-2xl bg-cardbg border border-borderdim rounded-3xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="px-5 py-4 border-b border-borderdim flex items-center justify-between bg-bgbase/80">
-        <h2 class="text-base sm:text-lg font-extrabold text-white">Automated Indicator Self-Test (v5.8 SSL)</h2>
+        <h2 class="text-base sm:text-lg font-extrabold text-white">Automated Indicator Self-Test (v6.0 SSL)</h2>
         <button onclick="document.getElementById('selfTestModal').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold cursor-pointer">Close</button>
       </div>
       <div id="selfTestBody" class="p-5 overflow-y-auto space-y-2 text-xs"></div>
@@ -284,6 +285,9 @@
   </div>
 
   <script>
+    // =========================================================================
+    // CONFIGURATION & STATE (v6.0 — 4H & 1D + SSL Hybrid + CM MA 9)
+    // =========================================================================
     const ENDPOINT_HOSTS = [
       'https://data-api.binance.vision',
       'https://api1.binance.com',
@@ -296,7 +300,7 @@
     ];
     const EXCLUDED_STABLE_AND_SYNTHETIC = new Set([
       'USDCUSDT', 'FDUSDUSDT', 'TUSDUSDT', 'USDPUSDT', 'EURUSDT', 'DAIUSDT', 'BUSDUSDT',
-      'USDEUSDT', 'USD1USDT', 'EURIUSDT', 'AEURUSDT', 'PYUSDUSDT', 'RLUSDUSDT',
+      'USDEUSDT', 'USD1USDT', 'EURIUSDT', 'AEURUSDT', 'PYUSDUSDT', 'RLUSDUSDT', 'XUSDUSDT', 'RWUSDUSDT',
       'WBTCUSDT', 'WBETHUSDT', 'BNSOLUSDT', 'STETHUSDT', 'WSTETHUSDT', 'PAXGUSDT', 'XAUTUSDT'
     ]);
     const LEVERAGED_SUFFIXES = ['UPUSDT', 'DOWNUSDT', 'BULLUSDT', 'BEARUSDT'];
@@ -304,18 +308,19 @@
     const STORAGE_KEY = 'dyor_qc_watchlist_v5_8';
     const SL_PERCENT = 0.12;
     const OB_LOOKBACK = 50;
-    const OB_NEAR_PCT = 2.0;
-    const KLINE_LIMIT = 500;
+    const OB_NEAR_PCT = 2.0; // Tightened for 4H precision
+    const KLINE_LIMIT = 500; // 500 x 4H = ~83 days
     const REQUEST_TIMEOUT_MS = 6500;
     const BATCH_SIZE = 3;
     const BATCH_DELAY_MS = 350;
 
-    const SSL_EXIT_LEN = 15;
-    const BASELINE_LEN = 60;
-    const CM_MA_LEN = 9;
-    const CM_SMOOTHE = 2;
-    const ATR_LEN = 14;
-    const RISK_LOOKBACK = 100;
+    // SSL Hybrid + CM MA 9 Parameters (1:1 with Pine Script)
+    const SSL_EXIT_LEN = 15;     // HMA 15
+    const BASELINE_LEN = 60;     // HMA 60
+    const CM_MA_LEN = 9;         // SMA 9
+    const CM_SMOOTHE = 2;        // Color smoothing
+    const ATR_LEN = 14;          // WMA 14 (matching Pine default)
+    const RISK_LOOKBACK = 100;   // PercentRank lookback
 
     let watchlist = loadWatchlist();
     let currentPairs = [...watchlist];
@@ -334,8 +339,13 @@
     let scanSessionId = 0;
     let activeSessionController = null;
 
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
     function escapeAttr(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
     function loadWatchlist() {
@@ -349,7 +359,9 @@
       return [...DEFAULT_WATCHLIST];
     }
 
-    function saveWatchlist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(watchlist)); } catch (e) {} }
+    function saveWatchlist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(watchlist)); } catch (e) {}
+    }
 
     let toastTimer = null;
     function showToast(msg, type = 'info') {
@@ -374,6 +386,9 @@
       });
     }
 
+    // =========================================================================
+    // BINANCE API
+    // =========================================================================
     async function fetchBinanceJSON(path, sessionSignal) {
       let lastError = 'Gagal terhubung';
       let backoffMs = 600;
@@ -429,7 +444,9 @@
       const activeSet = new Set();
       if (Array.isArray(infoRes.data?.symbols)) {
         for (const s of infoRes.data.symbols) {
-          if (s.status === 'TRADING' && s.isSpotTradingAllowed !== false && isValidSpotUSDTSymbol(s.symbol)) activeSet.add(s.symbol);
+          if (s.status === 'TRADING' && s.isSpotTradingAllowed !== false && isValidSpotUSDTSymbol(s.symbol)) {
+            activeSet.add(s.symbol);
+          }
         }
       }
       const ranked = (Array.isArray(tickerRes.data) ? tickerRes.data : [])
@@ -443,6 +460,9 @@
       return ranked;
     }
 
+    // =========================================================================
+    // OHLCV VALIDATION (UPDATED FOR 4H & 1D)
+    // =========================================================================
     function sanitizeKlines(rawKlines) {
       if (!Array.isArray(rawKlines)) return [];
       const byTs = new Map();
@@ -458,7 +478,10 @@
     }
 
     function validateCandleIntegrity(klines, interval, nowMs = Date.now(), lockedClosedCandle = true) {
-      const expectedStep = interval === '1w' ? 604800000 : (interval === '1d' ? 86400000 : 14400000);
+      const expectedStep =
+        interval === '1w' ? 604800000 :
+        interval === '1d' ? 86400000  :
+        14400000; // 4h (4 * 60 * 60 * 1000 ms)
       const tolerance = expectedStep * 0.05;
       let gapCount = 0, maxGapBars = 0;
       for (let i = 1; i < klines.length; i++) {
@@ -480,6 +503,9 @@
       return { gapCount, maxGapBars, hasGap: gapCount > 0, isSevereGap, lastTs, ageMs, ageHours: Math.round(ageMs / 3600000), isStale, isSevereStale, severity };
     }
 
+    // =========================================================================
+    // TECHNICAL INDICATORS (PURE JS + 1:1 PINE SCRIPT SSL & CM MA 9)
+    // =========================================================================
     function calcSMA(values, period) {
       const out = new Array(values.length).fill(null);
       if (values.length < period) return out;
@@ -497,7 +523,8 @@
       const out = new Array(values.length).fill(null);
       const denom = (p * (p + 1)) / 2;
       for (let i = p - 1; i < values.length; i++) {
-        let sum = 0, valid = true;
+        let sum = 0;
+        let valid = true;
         for (let j = 0; j < p; j++) {
           const v = values[i - p + 1 + j];
           if (v === null || v === undefined || !Number.isFinite(v)) { valid = false; break; }
@@ -516,7 +543,9 @@
       const wmaFull = calcWMA(values, p);
       const diff = new Array(values.length).fill(null);
       for (let i = 0; i < values.length; i++) {
-        if (wmaHalf[i] !== null && wmaFull[i] !== null) diff[i] = 2 * wmaHalf[i] - wmaFull[i];
+        if (wmaHalf[i] !== null && wmaFull[i] !== null) {
+          diff[i] = 2 * wmaHalf[i] - wmaFull[i];
+        }
       }
       return calcWMA(diff, sqrtP);
     }
@@ -545,14 +574,19 @@
     }
 
     function calcTrueRange(highs, lows, closes) {
-      const n = closes.length, tr = new Array(n).fill(0);
+      const n = closes.length;
+      const tr = new Array(n).fill(0);
       tr[0] = highs[0] - lows[0];
-      for (let i = 1; i < n; i++) tr[i] = Math.max(highs[i] - lows[i], Math.abs(highs[i] - closes[i - 1]), Math.abs(lows[i] - closes[i - 1]));
+      for (let i = 1; i < n; i++) {
+        tr[i] = Math.max(highs[i] - lows[i], Math.abs(highs[i] - closes[i - 1]), Math.abs(lows[i] - closes[i - 1]));
+      }
       return tr;
     }
 
     function calcATR(highs, lows, closes, period = 14) {
-      const n = closes.length, tr = calcTrueRange(highs, lows, closes), atr = new Array(n).fill(null);
+      const n = closes.length;
+      const tr = calcTrueRange(highs, lows, closes);
+      const atr = new Array(n).fill(null);
       if (n < period) return atr;
       let sum = 0;
       for (let i = 0; i < period; i++) sum += tr[i];
@@ -561,54 +595,108 @@
       return atr;
     }
 
+    // ATR with WMA smoothing (1:1 with Pine Script SSL Hybrid default)
     function calcATR_WMA(highs, lows, closes, period = 14) {
-      return calcWMA(calcTrueRange(highs, lows, closes), period);
+      const tr = calcTrueRange(highs, lows, closes);
+      return calcWMA(tr, period);
     }
 
+    // PercentRank matching Pine Script ta.percentrank(src, len)
     function calcPercentRank(arr, idx, lookback = 100) {
       const val = arr[idx];
       if (val === null || val === undefined || idx < lookback) return null;
-      let count = 0, total = 0;
+      let count = 0;
+      let total = 0;
       for (let i = idx - lookback; i < idx; i++) {
         const v = arr[i];
-        if (v !== null && v !== undefined && Number.isFinite(v)) { total++; if (v <= val) count++; }
+        if (v !== null && v !== undefined && Number.isFinite(v)) {
+          total++;
+          if (v <= val) count++;
+        }
       }
       return total > 0 ? (count / total) * 100 : null;
     }
 
+    // 1:1 Pine Script SSL Hybrid Exit (HMA 15) + CM MA 9 + Baseline (HMA 60)
     function calcSSLHybridAndCM9(highs, lows, closes) {
-      const n = closes.length, idx = n - 1, prevIdx = n - 2;
-      const exitHigh = calcHMA(highs, SSL_EXIT_LEN), exitLow = calcHMA(lows, SSL_EXIT_LEN);
-      const hlv3 = new Array(n).fill(0), sslExit = new Array(n).fill(null);
+      const n = closes.length;
+      const idx = n - 1;
+      const prevIdx = n - 2;
+
+      const exitHigh = calcHMA(highs, SSL_EXIT_LEN);
+      const exitLow = calcHMA(lows, SSL_EXIT_LEN);
+      const hlv3 = new Array(n).fill(0);
+      const sslExit = new Array(n).fill(null);
+
       for (let i = 0; i < n; i++) {
-        const eh = exitHigh[i], el = exitLow[i], prevHlv = i > 0 ? hlv3[i - 1] : 0;
+        const eh = exitHigh[i];
+        const el = exitLow[i];
+        const prevHlv = i > 0 ? hlv3[i - 1] : 0;
         if (eh !== null && el !== null) {
           hlv3[i] = closes[i] > eh ? 1 : (closes[i] < el ? -1 : prevHlv);
           sslExit[i] = hlv3[i] < 0 ? eh : el;
-        } else hlv3[i] = prevHlv;
+        } else {
+          hlv3[i] = prevHlv;
+        }
       }
-      const bbmc = calcHMA(closes, BASELINE_LEN), cmOut = calcSMA(closes, CM_MA_LEN), atrWma = calcATR_WMA(highs, lows, closes, ATR_LEN);
+
+      const bbmc = calcHMA(closes, BASELINE_LEN);
+      const cmOut = calcSMA(closes, CM_MA_LEN);
+      const atrWma = calcATR_WMA(highs, lows, closes, ATR_LEN);
+
       const cmUpArr = new Array(n).fill(false);
       for (let i = CM_SMOOTHE; i < n; i++) {
-        if (cmOut[i] !== null && cmOut[i - CM_SMOOTHE] !== null) cmUpArr[i] = cmOut[i] >= cmOut[i - CM_SMOOTHE];
+        if (cmOut[i] !== null && cmOut[i - CM_SMOOTHE] !== null) {
+          cmUpArr[i] = cmOut[i] >= cmOut[i - CM_SMOOTHE];
+        }
       }
+
+      // Raw SSL state & crossunder SELL (100% bebas)
       const sslIsBuy = sslExit[idx] !== null && closes[idx] > sslExit[idx];
-      const rawCrossShort = sslExit[idx] !== null && sslExit[prevIdx] !== null && sslExit[prevIdx] <= closes[prevIdx] && sslExit[idx] > closes[idx];
+      const rawCrossShort = sslExit[idx] !== null && sslExit[prevIdx] !== null &&
+                            sslExit[prevIdx] <= closes[prevIdx] && sslExit[idx] > closes[idx];
+
+      // State-based BUY trigger (menunggu close > sslExit DAN CM MA 9 hijau)
       const buyWaitCurr = sslExit[idx] !== null && closes[idx] > sslExit[idx] && cmUpArr[idx];
       const buyWaitPrev = sslExit[prevIdx] !== null && closes[prevIdx] > sslExit[prevIdx] && cmUpArr[prevIdx];
-      const atrVal = atrWma[idx], bbmcVal = bbmc[idx];
+      const sslBuyWaitTrigger = buyWaitCurr && !buyWaitPrev;
+
+      // Entry Distance from Baseline (HMA 60)
+      const atrVal = atrWma[idx];
+      const bbmcVal = bbmc[idx];
       const distAtr = (atrVal && atrVal > 0 && bbmcVal !== null) ? Math.abs(closes[idx] - bbmcVal) / atrVal : null;
       const entryDistance = distAtr === null ? 'N/A' : (distAtr < 1 ? 'Near' : (distAtr < 2 ? 'Extended' : 'Far'));
+
+      // Risk Level from ATR PercentRank (DISPLAY ONLY)
       const atrPct = calcPercentRank(atrWma, idx, RISK_LOOKBACK);
       const riskLevel = atrPct === null ? 'N/A' : (atrPct > 75 ? 'High' : (atrPct < 25 ? 'Low' : 'Normal'));
-      return { sslExit: sslExit[idx], bbmc: bbmcVal, cmMa9: cmOut[idx], cmUp: cmUpArr[idx], sslIsBuy, sslBuyWaitCond: buyWaitCurr, sslBuyWaitTrigger: buyWaitCurr && !buyWaitPrev, sslSellTrigger: rawCrossShort, sslIsSell: sslExit[idx] !== null && closes[idx] < sslExit[idx], distAtr, entryDistance, atrVal, atrPct, riskLevel };
+
+      return {
+        sslExit: sslExit[idx],
+        bbmc: bbmcVal,
+        cmMa9: cmOut[idx],
+        cmUp: cmUpArr[idx],
+        sslIsBuy,
+        sslBuyWaitCond: buyWaitCurr,
+        sslBuyWaitTrigger,
+        sslSellTrigger: rawCrossShort,
+        sslIsSell: sslExit[idx] !== null && closes[idx] < sslExit[idx],
+        distAtr,
+        entryDistance,
+        atrVal,
+        atrPct,
+        riskLevel
+      };
     }
 
     function calcRSI(closes, period = 14) {
       const rsi = new Array(closes.length).fill(null);
       if (closes.length <= period) return rsi;
       let gains = 0, losses = 0;
-      for (let i = 1; i <= period; i++) { const d = closes[i] - closes[i - 1]; if (d >= 0) gains += d; else losses += Math.abs(d); }
+      for (let i = 1; i <= period; i++) {
+        const d = closes[i] - closes[i - 1];
+        if (d >= 0) gains += d; else losses += Math.abs(d);
+      }
       let avgG = gains / period, avgL = losses / period;
       rsi[period] = avgL === 0 ? 100 : 100 - 100 / (1 + avgG / avgL);
       for (let i = period + 1; i < closes.length; i++) {
@@ -645,12 +733,17 @@
         mDM.push(lDiff > hDiff && lDiff > 0 ? lDiff : 0);
         tr.push(Math.max(highs[i] - lows[i], Math.abs(highs[i] - closes[i - 1]), Math.abs(lows[i] - closes[i - 1])));
       }
-      let smTR = tr.slice(0, period).reduce((a, b) => a + b, 0), smP = pDM.slice(0, period).reduce((a, b) => a + b, 0), smM = mDM.slice(0, period).reduce((a, b) => a + b, 0);
+      let smTR = tr.slice(0, period).reduce((a, b) => a + b, 0);
+      let smP = pDM.slice(0, period).reduce((a, b) => a + b, 0);
+      let smM = mDM.slice(0, period).reduce((a, b) => a + b, 0);
       const dxList = [];
       let lastP = 0, lastM = 0;
       for (let i = period; i < tr.length; i++) {
-        smTR = smTR - smTR / period + tr[i]; smP = smP - smP / period + pDM[i]; smM = smM - smM / period + mDM[i];
-        const pDI = smTR === 0 ? 0 : (smP / smTR) * 100, mDI = smTR === 0 ? 0 : (smM / smTR) * 100;
+        smTR = smTR - smTR / period + tr[i];
+        smP = smP - smP / period + pDM[i];
+        smM = smM - smM / period + mDM[i];
+        const pDI = smTR === 0 ? 0 : (smP / smTR) * 100;
+        const mDI = smTR === 0 ? 0 : (smM / smTR) * 100;
         dxList.push((pDI + mDI) === 0 ? 0 : (Math.abs(pDI - mDI) / (pDI + mDI)) * 100);
         lastP = pDI; lastM = mDI;
       }
@@ -669,11 +762,13 @@
       }
       const vR = rawK.findIndex(v => v !== null);
       if (vR === -1) return { k: null, d: null };
-      const kSub = calcSMA(rawK.slice(vR), smoothK), kArr = new Array(n).fill(null);
+      const kSub = calcSMA(rawK.slice(vR), smoothK);
+      const kArr = new Array(n).fill(null);
       for (let i = 0; i < kSub.length; i++) kArr[vR + i] = kSub[i];
       const vK = kArr.findIndex(v => v !== null);
       if (vK === -1) return { k: null, d: null };
-      const dSub = calcSMA(kArr.slice(vK), dPeriod), dArr = new Array(n).fill(null);
+      const dSub = calcSMA(kArr.slice(vK), dPeriod);
+      const dArr = new Array(n).fill(null);
       for (let i = 0; i < dSub.length; i++) dArr[vK + i] = dSub[i];
       return { k: kArr[n - 1], d: dArr[n - 1] };
     }
@@ -719,26 +814,42 @@
       return calcLinReg(deltas, len);
     }
 
+    // Bullish Order Block (Impulse >= 1.2x ATR + RVOL >= 1.1x SMA20 + optional FVG)
     function findBullishOrderBlock(opens, highs, lows, closes, volumes, atr14, volSma20, lastIdx) {
-      const minIdx = Math.max(20, lastIdx - OB_LOOKBACK), currPrice = closes[lastIdx];
+      const minIdx = Math.max(20, lastIdx - OB_LOOKBACK);
+      const currPrice = closes[lastIdx];
+
       for (let i = lastIdx - 2; i >= minIdx; i--) {
         if (!(closes[i] < opens[i])) continue;
-        const obLow = lows[i], obHigh = highs[i], impIdx = i + 1;
-        const impBody = closes[impIdx] - opens[impIdx], atrVal = atr14[impIdx];
-        if (!atrVal || impBody <= 0 || impBody < 1.2 * atrVal || !(closes[impIdx] > obHigh)) continue;
+        const obLow = lows[i];
+        const obHigh = highs[i];
+
+        const impIdx = i + 1;
+        const impBody = closes[impIdx] - opens[impIdx];
+        const atrVal = atr14[impIdx];
+        if (!atrVal || impBody <= 0) continue;
+        if (impBody < 1.2 * atrVal) continue;
+        if (!(closes[impIdx] > obHigh)) continue;
+
         const vAvg = volSma20[impIdx];
         if (vAvg && vAvg > 0 && volumes[impIdx] < 1.1 * vAvg) continue;
         const obRvol = (vAvg && vAvg > 0) ? (volumes[impIdx] / vAvg) : 0;
-        let invalidated = false, tested = false;
+
+        let invalidated = false;
+        let tested = false;
         for (let k = i + 2; k <= lastIdx; k++) {
           if (closes[k] < obLow) { invalidated = true; break; }
           if (lows[k] <= obHigh) tested = true;
         }
         if (invalidated) continue;
+
         const hasFvg = (i + 2 <= lastIdx) && (lows[i + 2] > obHigh);
         const distPct = ((currPrice - obHigh) / obHigh) * 100;
         const inZone = currPrice >= obLow && currPrice <= obHigh;
-        return { idx: i, low: obLow, high: obHigh, hasFvg, rvol: obRvol, status: tested ? 'Tested' : 'Fresh', inZone, isNear: inZone || (distPct > 0 && distPct <= OB_NEAR_PCT), distPct, invDistPct: ((obLow - currPrice) / currPrice) * 100 };
+        const isNear = inZone || (distPct > 0 && distPct <= OB_NEAR_PCT);
+        const invDistPct = ((obLow - currPrice) / currPrice) * 100;
+
+        return { idx: i, low: obLow, high: obHigh, hasFvg, rvol: obRvol, status: tested ? 'Tested' : 'Fresh', inZone, isNear, distPct, invDistPct };
       }
       return null;
     }
@@ -749,29 +860,54 @@
       return 'Sideways';
     }
 
+    // =========================================================================
+    // TIMEFRAME ANALYSIS (v6.0)
+    // =========================================================================
     function analyzeTimeframe(rawKlines, lockedClosedCandle, interval = '4h') {
       const sanitized = sanitizeKlines(rawKlines);
       const klines = lockedClosedCandle ? sanitized.slice(0, sanitized.length - 1) : sanitized.slice();
       const n = klines.length;
       if (n < 70) throw new Error('Data candle valid < 70');
       const integrity = validateCandleIntegrity(klines, interval, Date.now(), lockedClosedCandle);
-      const opens = klines.map(k => k.open), highs = klines.map(k => k.high), lows = klines.map(k => k.low), closes = klines.map(k => k.close), volumes = klines.map(k => k.volume);
-      const idx = n - 1, prevIdx = n - 2, price = closes[idx], open = opens[idx], isGreen = price >= open;
 
+      const opens = klines.map(k => k.open);
+      const highs = klines.map(k => k.high);
+      const lows = klines.map(k => k.low);
+      const closes = klines.map(k => k.close);
+      const volumes = klines.map(k => k.volume);
+
+      const idx = n - 1, prevIdx = n - 2;
+      const price = closes[idx], open = opens[idx], isGreen = price >= open;
+
+      // 1. SSL Hybrid + CM MA 9 (1:1 Pine Script)
       const ssl = calcSSLHybridAndCM9(highs, lows, closes);
-      let sup20 = Infinity, res20 = -Infinity;
-      for (let i = Math.max(0, idx - 19); i <= idx; i++) { if (lows[i] < sup20) sup20 = lows[i]; if (highs[i] > res20) res20 = highs[i]; }
 
-      const ribbonPeriods = [5, 10, 20, 50, 100, 200], ribbonVals = {};
+      // 2. S/R 20-bar (Display Only)
+      let sup20 = Infinity, res20 = -Infinity;
+      for (let i = Math.max(0, idx - 19); i <= idx; i++) {
+        if (lows[i] < sup20) sup20 = lows[i];
+        if (highs[i] > res20) res20 = highs[i];
+      }
+
+      // 3. Trendscore 6 Pillars + Regime (ADX + EMA50/200)
+      const ribbonPeriods = [5, 10, 20, 50, 100, 200];
+      const ribbonVals = {};
       let priceAboveRibbon = 0, validRibbon = 0;
-      ribbonPeriods.forEach(p => { const v = calcEMA(closes, p)[idx]; ribbonVals[p] = v; if (v !== null) { validRibbon++; if (price > v) priceAboveRibbon++; } });
+      ribbonPeriods.forEach(p => {
+        const v = calcEMA(closes, p)[idx];
+        ribbonVals[p] = v;
+        if (v !== null) { validRibbon++; if (price > v) priceAboveRibbon++; }
+      });
       const rPairs = [[5, 10], [10, 20], [20, 50], [50, 100], [100, 200]];
       let alignedPairs = 0, validPairs = 0;
-      rPairs.forEach(([f, s]) => { if (ribbonVals[f] !== null && ribbonVals[s] !== null) { validPairs++; if (ribbonVals[f] > ribbonVals[s]) alignedPairs++; } });
+      rPairs.forEach(([f, s]) => {
+        if (ribbonVals[f] !== null && ribbonVals[s] !== null) { validPairs++; if (ribbonVals[f] > ribbonVals[s]) alignedPairs++; }
+      });
       const p1Score = (validRibbon > 0 ? (priceAboveRibbon / validRibbon) * 15 : 7.5) + (validPairs > 0 ? (alignedPairs / validPairs) * 15 : 7.5);
 
       const macdObj = calcMACD(closes, 12, 26, 9);
-      const macdVal = macdObj.macd[idx] ?? 0, sigVal = macdObj.signal[idx] ?? 0, histVal = macdObj.hist[idx] ?? 0, prevHistVal = macdObj.hist[prevIdx] ?? 0;
+      const macdVal = macdObj.macd[idx] ?? 0, sigVal = macdObj.signal[idx] ?? 0;
+      const histVal = macdObj.hist[idx] ?? 0, prevHistVal = macdObj.hist[prevIdx] ?? 0;
       let p2Score = 10, p2Desc = 'Netral';
       if (macdVal > sigVal && histVal > 0 && histVal > prevHistVal) { p2Score = 20; p2Desc = 'Bullish kuat (Hist naik)'; }
       else if (macdVal > sigVal && histVal > 0) { p2Score = 15; p2Desc = 'MACD > Signal (Positif)'; }
@@ -779,25 +915,41 @@
       else if (histVal < 0 && histVal <= prevHistVal) { p2Score = 0; p2Desc = 'Bearish kuat (Hist turun)'; }
       else { p2Score = 8; p2Desc = 'Momentum melemah'; }
 
-      const adxObj = calcADX(highs, lows, closes, 14), adx = adxObj.adx ?? 18, pDI = adxObj.plusDI ?? 0, mDI = adxObj.minusDI ?? 0;
+      const adxObj = calcADX(highs, lows, closes, 14);
+      const adx = adxObj.adx ?? 18, pDI = adxObj.plusDI ?? 0, mDI = adxObj.minusDI ?? 0;
       let p3Score = 7.5, p3Desc = `Sideways (ADX ${adx.toFixed(1)})`;
-      if (adx > 25) { if (pDI > mDI) { p3Score = 15; p3Desc = `Tren Naik Kuat (ADX ${adx.toFixed(1)})`; } else { p3Score = 0; p3Desc = `Tren Turun Kuat (ADX ${adx.toFixed(1)})`; } }
-      else if (adx >= 20) { if (pDI > mDI) { p3Score = 11; p3Desc = `Condong Naik (ADX ${adx.toFixed(1)})`; } else { p3Score = 4; p3Desc = `Condong Turun (ADX ${adx.toFixed(1)})`; } }
+      if (adx > 25) {
+        if (pDI > mDI) { p3Score = 15; p3Desc = `Tren Naik Kuat (ADX ${adx.toFixed(1)})`; }
+        else { p3Score = 0; p3Desc = `Tren Turun Kuat (ADX ${adx.toFixed(1)})`; }
+      } else if (adx >= 20) {
+        if (pDI > mDI) { p3Score = 11; p3Desc = `Condong Naik (ADX ${adx.toFixed(1)})`; }
+        else { p3Score = 4; p3Desc = `Condong Turun (ADX ${adx.toFixed(1)})`; }
+      }
       const regime = classifyRegime(adxObj.adx, ribbonVals[50], ribbonVals[200]);
 
       const rsi = calcRSI(closes, 14)[idx] ?? 50;
       let p4Score = 4, p4Desc = `RSI ${rsi.toFixed(1)}`;
-      if (rsi >= 50 && rsi <= 70) { p4Score = 12; p4Desc += ' (Bullish sehat)'; } else if (rsi > 70) { p4Score = 6; p4Desc += ' (Overbought >70)'; } else if (rsi >= 30 && rsi < 50) { p4Score = 4; p4Desc += ' (Bearish 30–50)'; } else { p4Score = 2; p4Desc += ' (Oversold <30)'; }
+      if (rsi >= 50 && rsi <= 70) { p4Score = 12; p4Desc += ' (Bullish sehat)'; }
+      else if (rsi > 70) { p4Score = 6; p4Desc += ' (Overbought >70)'; }
+      else if (rsi >= 30 && rsi < 50) { p4Score = 4; p4Desc += ' (Bearish 30–50)'; }
+      else { p4Score = 2; p4Desc += ' (Oversold <30)'; }
 
-      const stoch = calcStochastic(highs, lows, closes, 14, 3, 3), sk = stoch.k ?? 50, sd = stoch.d ?? 50;
+      const stoch = calcStochastic(highs, lows, closes, 14, 3, 3);
+      const sk = stoch.k ?? 50, sd = stoch.d ?? 50;
       let p5Score = 3, p5Desc = `%K ${sk.toFixed(1)} / %D ${sd.toFixed(1)}`;
-      if (sk > sd && sk < 80) { p5Score = 8; p5Desc += ' (Bullish)'; } else if (sk > sd && sk >= 80) { p5Score = 5; p5Desc += ' (Overbought)'; } else if (sk < sd && sk > 80) { p5Score = 2; p5Desc += ' (Turun dari OB)'; } else if (sk < sd && sk <= 50) { p5Score = 0; p5Desc += ' (Bearish)'; }
+      if (sk > sd && sk < 80) { p5Score = 8; p5Desc += ' (Bullish)'; }
+      else if (sk > sd && sk >= 80) { p5Score = 5; p5Desc += ' (Overbought)'; }
+      else if (sk < sd && sk > 80) { p5Score = 2; p5Desc += ' (Turun dari OB)'; }
+      else if (sk < sd && sk <= 50) { p5Score = 0; p5Desc += ' (Bearish)'; }
 
       const volLookback = Math.min(20, idx);
       let volSum = 0;
       for (let i = idx - volLookback; i < idx; i++) volSum += volumes[i];
-      const avgVol20 = volSum / (volLookback || 1), rvol = avgVol20 > 0 ? volumes[idx] / avgVol20 : 1;
-      const range = highs[idx] - lows[idx], clv = range > 0 ? ((price - lows[idx]) - (highs[idx] - price)) / range : (isGreen ? 0.3 : -0.3), clvNorm = (clv + 1) / 2;
+      const avgVol20 = volSum / (volLookback || 1);
+      const rvol = avgVol20 > 0 ? volumes[idx] / avgVol20 : 1;
+      const range = highs[idx] - lows[idx];
+      const clv = range > 0 ? ((price - lows[idx]) - (highs[idx] - price)) / range : (isGreen ? 0.3 : -0.3);
+      const clvNorm = (clv + 1) / 2;
       let p6Score = 7.5, p6Desc = `RVOL ${rvol.toFixed(2)}x (Normal/Tipis • CLV ${clv.toFixed(2)})`;
       if (volumes[idx] > avgVol20) {
         if (isGreen) { p6Score = Math.round((10 + clvNorm * 5) * 10) / 10; p6Desc = `RVOL ${rvol.toFixed(2)}x (Tinggi • Hijau, CLV ${clv.toFixed(2)})`; }
@@ -814,9 +966,13 @@
         { name: 'Volume vs MA 20 (CLV)', score: p6Score, max: 15, desc: p6Desc }
       ];
 
+      // 4. Independent Breakout & SQZ Triggers (Display Only)
       const triggers = [];
       let hh20 = -Infinity, ll20 = Infinity;
-      for (let i = Math.max(0, idx - 20); i < idx; i++) { if (highs[i] > hh20) hh20 = highs[i]; if (lows[i] < ll20) ll20 = lows[i]; }
+      for (let i = Math.max(0, idx - 20); i < idx; i++) {
+        if (highs[i] > hh20) hh20 = highs[i];
+        if (lows[i] < ll20) ll20 = lows[i];
+      }
       if (price > hh20) triggers.push({ code: 'SR-BO ↑', dir: 'up', desc: 'Tembus High 20 candle' });
       else if (price < ll20) triggers.push({ code: 'SR-BO ↓', dir: 'down', desc: 'Tembus Low 20 candle' });
 
@@ -825,7 +981,9 @@
         const ph2 = tlPivots.pivotHighs[tlPivots.pivotHighs.length - 1], ph1 = tlPivots.pivotHighs[tlPivots.pivotHighs.length - 2];
         if (ph2.val < ph1.val && ph2.idx > ph1.idx && (ph2.idx - ph1.idx) >= 3) {
           const slope = (ph2.val - ph1.val) / (ph2.idx - ph1.idx);
-          if (closes[prevIdx] <= ph2.val + slope * (prevIdx - ph2.idx) && price > ph2.val + slope * (idx - ph2.idx)) triggers.push({ code: 'TL-BO ↑', dir: 'up', desc: 'Tembus downtrend line (LH)' });
+          if (closes[prevIdx] <= ph2.val + slope * (prevIdx - ph2.idx) && price > ph2.val + slope * (idx - ph2.idx)) {
+            triggers.push({ code: 'TL-BO ↑', dir: 'up', desc: 'Tembus downtrend line (LH)' });
+          }
         }
       }
 
@@ -836,81 +994,132 @@
         const sqzOnCurr = (sma20[idx] - 2 * sd20[idx] > ema20[idx] - 1.5 * atr20[idx]) && (sma20[idx] + 2 * sd20[idx] < ema20[idx] + 1.5 * atr20[idx]);
         if (sqzOnCurr) sqzStatus = 'SQZ ON';
         else if (sqzOnPrev && !sqzOnCurr) {
-          const momCurr = calcSqzMomentumLinReg(highs, lows, closes, sma20, idx, 20) ?? 0, momPrev = calcSqzMomentumLinReg(highs, lows, closes, sma20, prevIdx, 20) ?? 0;
+          const momCurr = calcSqzMomentumLinReg(highs, lows, closes, sma20, idx, 20) ?? 0;
+          const momPrev = calcSqzMomentumLinReg(highs, lows, closes, sma20, prevIdx, 20) ?? 0;
           const isUp = momCurr >= 0 && momCurr >= momPrev;
           sqzStatus = isUp ? 'REL UP' : 'REL DN';
           triggers.push({ code: isUp ? 'SQZ-REL ↑' : 'SQZ-REL ↓', dir: isUp ? 'up' : 'down', desc: isUp ? 'Squeeze release naik (LB)' : 'Squeeze release turun (LB)' });
         }
       }
 
-      const bullOB = findBullishOrderBlock(opens, highs, lows, closes, volumes, calcATR(highs, lows, closes, 14), calcSMA(volumes, 20), idx);
-      return { price, sl12: price * (1 - SL_PERCENT), ssl, regime, adx: adxObj.adx, rsi, rvol, macdHist: histVal, sup20, res20, sqzStatus, trendscore, pillars, triggers, bullOB, integrity, candleMode: lockedClosedCandle ? 'Closed' : 'Live' };
+      // 5. Bullish OB (with RVOL >= 1.1x check)
+      const atr14 = calcATR(highs, lows, closes, 14);
+      const volSma20 = calcSMA(volumes, 20);
+      const bullOB = findBullishOrderBlock(opens, highs, lows, closes, volumes, atr14, volSma20, idx);
+
+      return {
+        price, sl12: price * (1 - SL_PERCENT),
+        ssl, regime, adx: adxObj.adx,
+        rsi, rvol, macdHist: histVal, sup20, res20, sqzStatus,
+        trendscore, pillars, triggers, bullOB, integrity,
+        candleMode: lockedClosedCandle ? 'Closed' : 'Live'
+      };
     }
 
+    // Evaluate Mandatory BUY Conditions (2/2 for Pure 4H, 3/3 with 1D Regime) — Entry Distance is DISPLAY ONLY
     function evaluateBuyReadiness(h4, d1) {
-      if (!h4 || !d1) return { ready: false, count: 0, checks: [] };
-      const c1 = h4.ssl.sslIsBuy, c2 = h4.ssl.cmUp, c3 = h4.ssl.entryDistance === 'Near', c4 = d1.regime !== 'Bearish';
+      if (!h4) return { ready: false, count: 0, total: regimeFilter === 'pure_4h' ? 2 : 3, checks: [] };
+      const isPure4h = regimeFilter === 'pure_4h';
+      const c1 = h4.ssl.sslIsBuy;
+      const c2 = h4.ssl.cmUp;
       const checks = [
         { label: 'SSL 4H (HMA 15) BUY', pass: c1, detail: c1 ? `Close > ${formatPrice(h4.ssl.sslExit)}` : `Close ≤ ${formatPrice(h4.ssl.sslExit)}` },
-        { label: 'CM MA 9 Hijau', pass: c2, detail: c2 ? `SMA 9 Naik (${formatPrice(h4.ssl.cmMa9)})` : `SMA 9 Turun (${formatPrice(h4.ssl.cmMa9)})` },
-        { label: 'Entry Distance: Near (< 1 ATR)', pass: c3, detail: `${h4.ssl.entryDistance} (${h4.ssl.distAtr !== null ? h4.ssl.distAtr.toFixed(2) : '—'} ATR dari Baseline)` },
-        { label: '1D Regime ≠ Bearish', pass: c4, detail: `1D Regime: ${d1.regime}` }
+        { label: 'CM MA 9 Hijau', pass: c2, detail: c2 ? `SMA 9 Naik (${formatPrice(h4.ssl.cmMa9)})` : `SMA 9 Turun (${formatPrice(h4.ssl.cmMa9)})` }
       ];
-      return { ready: c1 && c2 && c3 && c4, count: checks.filter(x => x.pass).length, checks };
+      let ready = c1 && c2;
+      if (!isPure4h) {
+        const d1Reg = d1 ? d1.regime : 'N/A';
+        const c3 = d1 ? d1.regime !== 'Bearish' : false;
+        checks.push({ label: '1D Regime ≠ Bearish', pass: c3, detail: `1D Regime: ${d1Reg}` });
+        ready = ready && c3;
+      }
+      const count = checks.filter(x => x.pass).length;
+      return { ready, count, total: checks.length, checks };
     }
 
+    // =========================================================================
+    // SCANNING ORCHESTRATION (4H & 1D)
+    // =========================================================================
     async function scanSingleCoin(symbol, mySession, lockedClosedCandle, sessionSignal) {
       if (mySession !== undefined && (mySession !== scanSessionId || sessionSignal?.aborted)) return;
       resultsMap.set(symbol, { ...(resultsMap.get(symbol) || {}), symbol, loading: true, dataStatus: 'LOADING' });
       let h4 = null, d1 = null, h4Err = null, d1Err = null, endpointUsed = '';
+
       try {
         const res4h = await fetchBinanceJSON(`/api/v3/klines?symbol=${encodeURIComponent(symbol)}&interval=4h&limit=${KLINE_LIMIT}`, sessionSignal);
         if (mySession !== undefined && (mySession !== scanSessionId || sessionSignal?.aborted)) return;
         endpointUsed = res4h.endpoint;
         h4 = analyzeTimeframe(res4h.data, lockedClosedCandle, '4h');
       } catch (e) {
-        if (e.message === 'CANCELLED') { resultsMap.set(symbol, { symbol, loading: false, dataStatus: 'CANCELLED', errorMsg: 'Dibatalkan', h4: null, d1: null, price: null, endpointUsed }); return; }
+        if (e.message === 'CANCELLED') {
+          resultsMap.set(symbol, { symbol, loading: false, dataStatus: 'CANCELLED', errorMsg: 'Dibatalkan', h4: null, d1: null, price: null, endpointUsed });
+          return;
+        }
         h4Err = e.message || 'Gagal 4H';
       }
+
       if (mySession !== undefined && (mySession !== scanSessionId || sessionSignal?.aborted)) return;
+
       try {
         const res1d = await fetchBinanceJSON(`/api/v3/klines?symbol=${encodeURIComponent(symbol)}&interval=1d&limit=${KLINE_LIMIT}`, sessionSignal);
         if (mySession !== undefined && (mySession !== scanSessionId || sessionSignal?.aborted)) return;
         endpointUsed = res1d.endpoint || endpointUsed;
         d1 = analyzeTimeframe(res1d.data, lockedClosedCandle, '1d');
       } catch (e) {
-        if (e.message === 'CANCELLED') { resultsMap.set(symbol, { symbol, loading: false, dataStatus: h4 ? 'PARTIAL' : 'CANCELLED', errorMsg: '1D dibatalkan', h4, d1: null, price: h4?.price ?? null, endpointUsed }); return; }
+        if (e.message === 'CANCELLED') {
+          resultsMap.set(symbol, { symbol, loading: false, dataStatus: h4 ? 'PARTIAL' : 'CANCELLED', errorMsg: '1D dibatalkan', h4, d1: null, price: h4?.price ?? null, endpointUsed });
+          return;
+        }
         d1Err = e.message || 'Gagal 1D';
       }
+
       if (mySession !== undefined && (mySession !== scanSessionId || sessionSignal?.aborted)) return;
+
       let dataStatus = 'ERROR', errorMsg = '';
       const warns = [];
       let isBlocked = false;
       if (h4 && d1) {
         const h4Int = h4.integrity, d1Int = d1.integrity;
         if (h4Int?.severity === 'BLOCKED' || d1Int?.severity === 'BLOCKED') isBlocked = true;
-        if (h4Int?.isSevereStale) warns.push(`4H SANGAT STALE (${h4Int.ageHours}j)`); else if (h4Int?.isStale) warns.push(`4H STALE (${h4Int.ageHours}j)`);
-        if (d1Int?.isSevereStale) warns.push(`1D SANGAT STALE (${Math.round(d1Int.ageHours / 24)}h)`); else if (d1Int?.isStale) warns.push(`1D STALE (${Math.round(d1Int.ageHours / 24)}h)`);
+        if (h4Int?.isSevereStale) warns.push(`4H SANGAT STALE (${h4Int.ageHours}j)`);
+        else if (h4Int?.isStale) warns.push(`4H STALE (${h4Int.ageHours}j)`);
+        if (d1Int?.isSevereStale) warns.push(`1D SANGAT STALE (${Math.round(d1Int.ageHours / 24)}h)`);
+        else if (d1Int?.isStale) warns.push(`1D STALE (${Math.round(d1Int.ageHours / 24)}h)`);
         if (h4Int?.hasGap) warns.push(`4H GAP:${h4Int.gapCount}`);
         if (d1Int?.hasGap) warns.push(`1D GAP:${d1Int.gapCount}`);
         if (isBlocked) { dataStatus = 'BLOCKED'; errorMsg = warns.join(' • '); }
         else if (warns.length > 0) { dataStatus = 'DATA_WARNING'; errorMsg = warns.join(' • '); }
-        else dataStatus = 'VALID';
-      } else if (h4 || d1) { dataStatus = 'PARTIAL'; errorMsg = h4Err ? `4H: ${h4Err}` : `1D: ${d1Err}`; }
-      else { dataStatus = 'ERROR'; errorMsg = h4Err || d1Err || 'Gagal'; }
-      resultsMap.set(symbol, { symbol, loading: false, dataStatus, errorMsg, h4, d1, buyEval: evaluateBuyReadiness(h4, d1), price: h4?.price ?? d1?.price ?? null, endpointUsed, candleMode: lockedClosedCandle ? 'Closed' : 'Live' });
+        else { dataStatus = 'VALID'; }
+      } else if (h4 || d1) {
+        dataStatus = 'PARTIAL'; errorMsg = h4Err ? `4H: ${h4Err}` : `1D: ${d1Err}`;
+      } else {
+        dataStatus = 'ERROR'; errorMsg = h4Err || d1Err || 'Gagal';
+      }
+
+      const buyEval = evaluateBuyReadiness(h4, d1);
+      resultsMap.set(symbol, {
+        symbol, loading: false, dataStatus, errorMsg, h4, d1, buyEval,
+        price: h4?.price ?? d1?.price ?? null,
+        endpointUsed,
+        candleMode: lockedClosedCandle ? 'Closed' : 'Live'
+      });
     }
 
     function markLoadingAsCancelled() {
       for (const [sym, item] of resultsMap.entries()) {
-        if (item.loading || item.dataStatus === 'LOADING') resultsMap.set(sym, { ...item, loading: false, dataStatus: 'CANCELLED', errorMsg: 'Scan dibatalkan pengguna' });
+        if (item.loading || item.dataStatus === 'LOADING') {
+          resultsMap.set(sym, { ...item, loading: false, dataStatus: 'CANCELLED', errorMsg: 'Scan dibatalkan pengguna' });
+        }
       }
     }
 
     function stopScan() {
       scanSessionId++;
       if (activeSessionController) { activeSessionController.abort(); activeSessionController = null; }
-      isScanning = false; markLoadingAsCancelled(); finishScanUI(true); renderAll();
+      isScanning = false;
+      markLoadingAsCancelled();
+      finishScanUI(true);
+      renderAll();
       showToast('Scan dibatalkan. Semua item menggantung ditandai CANCELLED.', 'warn');
     }
 
@@ -918,7 +1127,9 @@
       const mySession = ++scanSessionId;
       if (activeSessionController) activeSessionController.abort();
       activeSessionController = new AbortController();
-      const sessionSignal = activeSessionController.signal, lockedClosedCandle = useClosedCandle;
+      const sessionSignal = activeSessionController.signal;
+      const lockedClosedCandle = useClosedCandle;
+
       document.getElementById('sessionModeBadge').textContent = lockedClosedCandle ? 'Closed' : 'Live';
       isScanning = true;
       document.getElementById('refreshIcon').classList.add('animate-spin');
@@ -926,6 +1137,7 @@
       const loadingBar = document.getElementById('loadingBar'), loadingText = document.getElementById('loadingText');
       const loadingFill = document.getElementById('loadingFill'), loadingProgress = document.getElementById('loadingProgress');
       loadingBar.classList.remove('hidden');
+
       try {
         loadingText.textContent = pairMode === 'watchlist' ? 'Memulai scan Watchlist (4H & 1D)...' : 'Mengambil daftar pair SPOT USDT aktif dari Binance...';
         const list = await fetchPairListForMode(pairMode, sessionSignal);
@@ -937,11 +1149,15 @@
         showToast(`Gagal mengambil daftar pair: ${err.message}. Menggunakan Watchlist.`, 'error');
         pairMode = 'watchlist'; updateModeButtonsUI(); currentPairs = [...watchlist];
       }
+
       if (mySession !== scanSessionId || sessionSignal.aborted) return;
-      const total = currentPairs.length; let done = 0;
-      loadingProgress.textContent = `0/${total} (0%)`; loadingFill.style.width = '0%';
+      const total = currentPairs.length;
+      let done = 0;
+      loadingProgress.textContent = `0/${total} (0%)`;
+      loadingFill.style.width = '0%';
       loadingText.textContent = `Menarik ${KLINE_LIMIT} candle 4H & 1D (${BATCH_SIZE} pair/batch, ${lockedClosedCandle ? 'Closed' : 'Live'})...`;
       renderAll();
+
       for (let i = 0; i < total; i += BATCH_SIZE) {
         if (mySession !== scanSessionId || sessionSignal.aborted) return;
         const batch = currentPairs.slice(i, i + BATCH_SIZE);
@@ -957,9 +1173,11 @@
         renderAll();
         if (i + BATCH_SIZE < total) await sleep(BATCH_DELAY_MS);
       }
+
       if (mySession !== scanSessionId || sessionSignal.aborted) return;
       document.getElementById('lastUpdatedText').textContent = `${new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' })} WIB`;
-      isScanning = false; activeSessionController = null; finishScanUI(false); renderAll();
+      isScanning = false; activeSessionController = null;
+      finishScanUI(false); renderAll();
     }
 
     function finishScanUI(immediate = false) {
@@ -976,8 +1194,9 @@
       const mySession = ++scanSessionId;
       if (activeSessionController) activeSessionController.abort();
       activeSessionController = new AbortController();
+      const lockedClosedCandle = useClosedCandle;
       renderAll();
-      await scanSingleCoin(symbol, mySession, useClosedCandle, activeSessionController.signal);
+      await scanSingleCoin(symbol, mySession, lockedClosedCandle, activeSessionController.signal);
       if (mySession !== scanSessionId) return;
       activeSessionController = null; renderAll();
       const item = resultsMap.get(symbol);
@@ -997,6 +1216,7 @@
       strictMode = !strictMode;
       document.getElementById('strictModeDot').className = strictMode ? 'w-2 h-2 rounded-full bg-rose-400' : 'w-2 h-2 rounded-full bg-zinc-500';
       document.getElementById('strictModeLabel').textContent = strictMode ? 'Strict: ON' : 'Strict: OFF';
+      showToast(strictMode ? 'Strict Mode ON: skor & sinyal DATA_WARNING ikut dinonaktifkan.' : 'Strict Mode OFF: hanya BLOCKED yang dinonaktifkan.', strictMode ? 'warn' : 'info');
       renderAll();
     }
 
@@ -1004,6 +1224,7 @@
       useClosedCandle = !useClosedCandle;
       document.getElementById('candleModeDot').className = useClosedCandle ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
       document.getElementById('candleModeLabel').textContent = useClosedCandle ? 'Closed Candle' : 'Live Candle';
+      showToast(useClosedCandle ? 'Mode: Closed Candle (sesi baru dimulai).' : 'Mode: Live Candle (sesi baru dimulai).', useClosedCandle ? 'info' : 'warn');
       startScan();
     }
 
@@ -1015,27 +1236,46 @@
       });
     }
 
+    // =========================================================================
+    // AUTOMATED INDICATOR SELF-TEST
+    // =========================================================================
     function runSelfTest() {
-      const checks = [], assert = (name, cond, detail) => checks.push({ name, pass: Boolean(cond), detail });
+      const checks = [];
+      const assert = (name, cond, detail) => checks.push({ name, pass: Boolean(cond), detail });
+
       const ema5 = calcEMA([10, 11, 12, 13, 14, 15, 16, 17, 18, 19], 5);
       assert('EMA (5) Seed = SMA', Math.abs(ema5[4] - 12) < 1e-6, `got ${ema5[4]?.toFixed(4)}`);
+
       const hmaArr = calcHMA(Array.from({ length: 30 }, (_, i) => 10 + i), 15);
       assert('HMA (15) Linear Uptrend Finite', Number.isFinite(hmaArr[29]) && hmaArr[29] > 35, `got ${hmaArr[29]?.toFixed(2)}`);
-      const nSsl = 120, upC = Array.from({ length: nSsl }, (_, i) => 100 + i * 0.5), upH = upC.map(v => v + 0.3), upL = upC.map(v => v - 0.3);
+
+      const nSsl = 120;
+      const upC = Array.from({ length: nSsl }, (_, i) => 100 + i * 0.5);
+      const upH = upC.map(v => v + 0.3);
+      const upL = upC.map(v => v - 0.3);
       const sslUp = calcSSLHybridAndCM9(upH, upL, upC);
       assert('SSL Hybrid (HMA 15) + CM MA 9 = BUY di Uptrend', sslUp.sslIsBuy && sslUp.cmUp, `sslIsBuy=${sslUp.sslIsBuy}, cmUp=${sslUp.cmUp}, dist=${sslUp.entryDistance}`);
-      const dnC = Array.from({ length: nSsl }, (_, i) => 200 - i * 0.5), dnH = dnC.map(v => v + 0.3), dnL = dnC.map(v => v - 0.3);
+
+      const dnC = Array.from({ length: nSsl }, (_, i) => 200 - i * 0.5);
+      const dnH = dnC.map(v => v + 0.3);
+      const dnL = dnC.map(v => v - 0.3);
       const sslDn = calcSSLHybridAndCM9(dnH, dnL, dnC);
       assert('SSL Hybrid (HMA 15) = SELL di Downtrend', sslDn.sslIsSell && !sslDn.cmUp, `sslIsSell=${sslDn.sslIsSell}, cmUp=${sslDn.cmUp}`);
+
       assert('RSI (14) Strict Uptrend = 100', calcRSI(Array.from({ length: 30 }, (_, i) => 100 + i), 14)[29] === 100, '100');
       assert('Regime: ADX < 20 = Sideways', classifyRegime(15, 100, 120) === 'Sideways', 'OK');
       assert('Regime: ADX ≥ 20 & EMA50 < EMA200 = Bearish', classifyRegime(25, 100, 120) === 'Bearish', 'OK');
-      const body = document.getElementById('selfTestBody'), passed = checks.filter(x => x.pass).length;
+
+      const body = document.getElementById('selfTestBody');
+      const passed = checks.filter(x => x.pass).length;
       body.innerHTML = `<div class="mb-3 px-3 py-2 rounded-xl border font-bold ${passed === checks.length ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-rose-500/10 border-rose-500/30 text-rose-300'}">Hasil: ${passed}/${checks.length} Test Lulus</div>` +
         checks.map(t => `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-bgbase border border-borderdim"><div><div class="font-semibold text-zinc-200">${t.name}</div><div class="text-[11px] text-zinc-400">${escapeAttr(t.detail)}</div></div><span class="font-extrabold ${t.pass ? 'text-emerald-400' : 'text-rose-400'}">${t.pass ? 'PASS' : 'FAIL'}</span></div>`).join('');
       document.getElementById('selfTestModal').classList.remove('hidden');
     }
 
+    // =========================================================================
+    // FORMATTING & RENDERING
+    // =========================================================================
     function formatPrice(p) {
       if (p === null || p === undefined || isNaN(p)) return '—';
       if (p >= 1000) return '$' + p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1076,7 +1316,7 @@
     function obBadge(ob) {
       if (!ob) return '';
       const rvolTxt = ob.rvol ? ` RVOL ${ob.rvol.toFixed(1)}x` : '';
-      const tip = escapeAttr(`Bull OB (${ob.status}${ob.hasFvg ? ' + FVG' : ''},${rvolTxt}): ${formatPrice(ob.low)} – ${formatPrice(ob.high)}`);
+      const tip = escapeAttr(`Bull OB (${ob.status}${ob.hasFvg ? ' + FVG' : ''},${rvolTxt}): ${formatPrice(ob.low)} – ${formatPrice(ob.high)} (${ob.inZone ? 'Di dalam zona' : '+' + ob.distPct.toFixed(1) + '% dari atas'})`);
       if (ob.isNear) return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border whitespace-nowrap bg-sky-500/20 text-sky-300 border-sky-500/40" title="${tip}">OB Test ↑</span>`;
       if (ob.distPct > 0) return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border whitespace-nowrap bg-bgbase text-zinc-400 border-borderdim" title="${tip}">OB +${ob.distPct.toFixed(0)}%</span>`;
       return '';
@@ -1085,46 +1325,69 @@
     function sslSignalCell(item) {
       const h4 = item.h4;
       if (!h4) return `<span class="text-zinc-600 text-xs">—</span>`;
-      const ssl = h4.ssl, buyEval = item.buyEval || { ready: false, count: 0 };
+      const ssl = h4.ssl;
+      const buyEval = evaluateBuyReadiness(item.h4, item.d1);
+
       let mainBadge = '';
-      if (ssl.sslSellTrigger) mainBadge = `<span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-rose-500 text-white shadow-sm shadow-rose-500/30">SELL ↓</span>`;
-      else if (ssl.sslBuyWaitTrigger) mainBadge = `<span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-sky-400 text-bgbase shadow-sm shadow-sky-400/30">BUY ↑</span>`;
-      else if (buyEval.ready) mainBadge = `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">READY ${buyEval.count}/4</span>`;
-      else if (ssl.sslIsBuy) mainBadge = `<span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-sky-500/10 text-sky-300 border border-sky-500/25">SSL BUY (${buyEval.count}/4)</span>`;
-      else mainBadge = `<span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/25">SSL SELL</span>`;
+      if (ssl.sslSellTrigger) {
+        mainBadge = `<span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-rose-500 text-white shadow-sm shadow-rose-500/30">SELL ↓</span>`;
+      } else if (ssl.sslBuyWaitTrigger) {
+        mainBadge = `<span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-sky-400 text-bgbase shadow-sm shadow-sky-400/30">BUY ↑</span>`;
+      } else if (buyEval.ready) {
+        mainBadge = `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">READY ${buyEval.count}/${buyEval.total}</span>`;
+      } else if (ssl.sslIsBuy) {
+        mainBadge = `<span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-sky-500/10 text-sky-300 border border-sky-500/25">SSL BUY (${buyEval.count}/${buyEval.total})</span>`;
+      } else {
+        mainBadge = `<span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/25">SSL SELL</span>`;
+      }
+
       const cmDot = ssl.cmUp
         ? `<span class="inline-flex items-center gap-1 text-[9px] font-bold text-lime-400"><span class="w-1.5 h-1.5 rounded-full bg-lime-400"></span>CM9</span>`
         : `<span class="inline-flex items-center gap-1 text-[9px] font-semibold text-rose-400/80"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>CM9</span>`;
+
       return `<div class="inline-flex items-center gap-1.5 flex-wrap">${mainBadge}${cmDot}</div>`;
     }
 
     function dataStatusBadge(item, includeRetry = false) {
       if (!item || item.loading || item.dataStatus === 'LOADING') return `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-bgbase border border-borderdim text-zinc-500 animate-pulse-soft">...</span>`;
       if (item.dataStatus === 'VALID' || item.dataStatus === 'OK') return `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30" title="${escapeAttr(item.endpointUsed)}">VALID ✓</span>`;
-      if (item.dataStatus === 'DATA_WARNING') return `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30" title="${escapeAttr(item.errorMsg)}">WARNING</span>`;
-      if (item.dataStatus === 'BLOCKED') return `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30" title="${escapeAttr(item.errorMsg)}">BLOCKED</span>`;
+      if (item.dataStatus === 'DATA_WARNING') {
+        const wText = escapeAttr(item.errorMsg || 'Gap / Stale');
+        return `<div class="inline-flex flex-col items-center gap-0.5"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30" title="${wText}">DATA WARNING</span><span class="text-[9px] text-amber-300/80 max-w-[120px] truncate" title="${wText}">${wText}</span></div>`;
+      }
+      if (item.dataStatus === 'BLOCKED') {
+        const wText = escapeAttr(item.errorMsg || 'Gap ≥2 / Sangat Stale');
+        return `<div class="inline-flex flex-col items-center gap-0.5"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30" title="${wText}">BLOCKED</span><span class="text-[9px] text-rose-300/80 max-w-[120px] truncate" title="${wText}">${wText}</span></div>`;
+      }
       const safeErr = escapeAttr(item.errorMsg);
-      if (item.dataStatus === 'CANCELLED') return `<div class="inline-flex flex-col items-center gap-0.5"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-zinc-700/40 text-zinc-300 border border-zinc-600/40" title="${safeErr}">CANCELLED</span>${includeRetry ? `<button onclick="retryCoin('${escapeAttr(item.symbol)}', event)" class="text-[10px] text-sky-400 underline font-semibold cursor-pointer">Retry</button>` : ''}</div>`;
-      if (item.dataStatus === 'PARTIAL') return `<div class="inline-flex flex-col items-center gap-0.5"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30" title="${safeErr}">PARTIAL</span>${includeRetry ? `<button onclick="retryCoin('${escapeAttr(item.symbol)}', event)" class="text-[10px] text-sky-400 underline font-semibold cursor-pointer">Retry</button>` : ''}</div>`;
-      return `<div class="inline-flex flex-col items-center gap-0.5"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30" title="${safeErr}">GAGAL ✗</span>${includeRetry ? `<button onclick="retryCoin('${escapeAttr(item.symbol)}', event)" class="text-[10px] text-sky-400 underline font-semibold cursor-pointer">Retry</button>` : ''}</div>`;
+      if (item.dataStatus === 'CANCELLED') return `<div class="inline-flex flex-col items-center gap-0.5"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-zinc-700/40 text-zinc-300 border border-zinc-600/40" title="${safeErr}">CANCELLED</span>${includeRetry ? `<button onclick="retryCoin('${escapeAttr(item.symbol)}', event)" class="text-[10px] text-sky-400 hover:text-sky-300 underline font-semibold cursor-pointer">Retry</button>` : ''}</div>`;
+      if (item.dataStatus === 'PARTIAL') return `<div class="inline-flex flex-col items-center gap-0.5"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30" title="${safeErr}">PARTIAL</span>${item.errorMsg ? `<span class="text-[9px] text-amber-300/80 max-w-[110px] truncate" title="${safeErr}">${safeErr}</span>` : ''}${includeRetry ? `<button onclick="retryCoin('${escapeAttr(item.symbol)}', event)" class="text-[10px] text-sky-400 hover:text-sky-300 underline font-semibold cursor-pointer">Retry</button>` : ''}</div>`;
+      return `<div class="inline-flex flex-col items-center gap-0.5"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30" title="${safeErr}">GAGAL ✗</span>${includeRetry ? `<button onclick="retryCoin('${escapeAttr(item.symbol)}', event)" class="text-[10px] text-sky-400 hover:text-sky-300 underline font-semibold cursor-pointer">Retry</button>` : ''}</div>`;
     }
 
     function renderTriggers(triggers, bullOB, sqzStatus) {
-      const trigHtml = (triggers || []).map(t => `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border whitespace-nowrap ${t.dir === 'up' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border-rose-500/30'}" title="${escapeAttr(t.desc)}">${t.code}</span>`).join('');
+      const trigHtml = (triggers || []).map(t => {
+        const cls = t.dir === 'up' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+        return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border whitespace-nowrap ${cls}" title="${escapeAttr(t.desc)}">${t.code}</span>`;
+      }).join('');
       const sqzHtml = (sqzStatus === 'SQZ ON') ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border whitespace-nowrap bg-amber-500/10 text-amber-300 border-amber-500/30">SQZ ON</span>` : '';
       const obHtml = obBadge(bullOB);
-      return (!trigHtml && !obHtml && !sqzHtml) ? `<span class="text-zinc-500 text-xs">—</span>` : `<div class="flex flex-wrap gap-1">${trigHtml}${sqzHtml}${obHtml}</div>`;
+      if (!trigHtml && !obHtml && !sqzHtml) return `<span class="text-zinc-500 text-xs">—</span>`;
+      return `<div class="flex flex-wrap gap-1">${trigHtml}${sqzHtml}${obHtml}</div>`;
     }
 
     function getFilteredAndSorted() {
       const q = searchQuery.trim().toUpperCase();
-      let list = currentPairs.filter(sym => !q || sym.includes(q)).map(sym => resultsMap.get(sym) || { symbol: sym, loading: isScanning, dataStatus: isScanning ? 'LOADING' : 'CANCELLED' });
+      let list = currentPairs
+        .filter(sym => !q || sym.includes(q))
+        .map(sym => resultsMap.get(sym) || { symbol: sym, loading: isScanning, dataStatus: isScanning ? 'LOADING' : 'CANCELLED' });
+
       list = list.filter(item => {
         if (!item.loading && item.d1?.regime) {
           if (regimeFilter === 'exclude_bear' && item.d1.regime === 'Bearish') return false;
           if (regimeFilter === 'bull_only' && item.d1.regime !== 'Bullish') return false;
         }
-        if (activeFilter === 'ssl_buy_ready') return item.buyEval?.ready === true;
+        if (activeFilter === 'ssl_buy_ready') return evaluateBuyReadiness(item.h4, item.d1).ready === true;
         if (activeFilter === 'ssl_buy_trig') return item.h4?.ssl?.sslBuyWaitTrigger === true;
         if (activeFilter === 'ssl_sell') return item.h4?.ssl?.sslIsSell === true;
         if (activeFilter === 'near_entry') return item.h4?.ssl?.entryDistance === 'Near';
@@ -1135,6 +1398,7 @@
         if (activeFilter === 'failed') return ['ERROR', 'PARTIAL', 'CANCELLED'].includes(item.dataStatus);
         return true;
       });
+
       list.sort((a, b) => {
         if (activeSort === 'ssl_priority') {
           const ra = (a.buyEval?.ready ? 10 : (a.buyEval?.count ?? 0)) + (a.h4?.ssl?.sslBuyWaitTrigger ? 5 : 0);
@@ -1154,80 +1418,200 @@
     function updateSummaryBar() {
       const total = currentPairs.length;
       const ok = currentPairs.filter(s => ['VALID', 'OK'].includes(resultsMap.get(s)?.dataStatus)).length;
-      const readyCount = currentPairs.filter(s => resultsMap.get(s)?.buyEval?.ready === true).length;
+      const readyCount = currentPairs.filter(s => { const it = resultsMap.get(s); return it?.h4 && evaluateBuyReadiness(it.h4, it.d1).ready; }).length;
       const bearSkipped = currentPairs.filter(s => resultsMap.get(s)?.d1?.regime === 'Bearish').length;
+      const nearObCount = currentPairs.filter(s => resultsMap.get(s)?.h4?.bullOB?.isNear).length;
+      const warn = currentPairs.filter(s => resultsMap.get(s)?.dataStatus === 'DATA_WARNING').length;
+      const blocked = currentPairs.filter(s => resultsMap.get(s)?.dataStatus === 'BLOCKED').length;
+      const err = currentPairs.filter(s => resultsMap.get(s)?.dataStatus === 'ERROR').length;
       const pct = total > 0 ? Math.round((ok / total) * 100) : 0;
+
       const parts = [`${ok}/${total} VALID`];
-      if (readyCount) parts.push(`${readyCount} READY (4/4)`);
+      if (readyCount) parts.push(`${readyCount} READY (${regimeFilter === 'pure_4h' ? '2/2' : '3/3'})`);
       if (regimeFilter === 'exclude_bear' && bearSkipped) parts.push(`${bearSkipped} 1D Bear Skip`);
+      if (nearObCount) parts.push(`${nearObCount} Dekat OB`);
+      if (warn) parts.push(`${warn} Warn`);
+      if (blocked) parts.push(`${blocked} Block`);
+      if (err) parts.push(`${err} Gagal`);
       document.getElementById('fetchSummaryText').textContent = parts.join(' • ');
+
       const badge = document.getElementById('fetchSummaryBadge');
-      badge.textContent = `${pct}%`;
+      if (err === 0 && ok === total && total > 0) {
+        badge.className = 'px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-400 shrink-0';
+        badge.textContent = '100%';
+      } else if (err > 0) {
+        badge.className = 'px-2 py-0.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-[10px] font-bold text-rose-400 shrink-0';
+        badge.textContent = `${pct}%`;
+      } else {
+        badge.className = 'px-2 py-0.5 rounded-lg bg-bgbase border border-borderdim text-[10px] font-bold text-zinc-300 shrink-0';
+        badge.textContent = `${pct}%`;
+      }
     }
 
     function renderAll() {
       updateSummaryBar();
       const rows = getFilteredAndSorted();
-      const mobileEl = document.getElementById('mobileCards'), desktopBody = document.getElementById('desktopTableBody'), emptyEl = document.getElementById('emptyState');
+      const mobileEl = document.getElementById('mobileCards');
+      const desktopBody = document.getElementById('desktopTableBody');
+      const emptyEl = document.getElementById('emptyState');
+
       if (rows.length === 0) { mobileEl.innerHTML = ''; desktopBody.innerHTML = ''; emptyEl.classList.remove('hidden'); return; }
       emptyEl.classList.add('hidden');
       const canRemove = pairMode === 'watchlist';
+
       mobileEl.innerHTML = rows.map(item => {
         const pair = `${escapeAttr(item.symbol.slice(0, -4))}<span class="text-zinc-500 text-xs">/USDT</span>`;
-        const muted = isScoreMuted(item), h4 = item.h4, d1 = item.d1, slPrice = item.price !== null && item.price !== undefined ? item.price * (1 - SL_PERCENT) : null;
-        return `<div onclick="openModal('${escapeAttr(item.symbol)}')" class="rounded-2xl bg-cardbg border ${item.buyEval?.ready ? 'border-sky-500/50' : 'border-borderdim'} p-3.5 cursor-pointer">
-          <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-borderdim/70">
-            <div><div class="text-base font-extrabold text-white">${pair}</div><div class="text-xs text-zinc-400 tabular-nums">${formatPrice(item.price)} <span class="text-rose-400/90 ml-1.5 font-semibold">SL: ${formatPrice(slPrice)}</span></div></div>
-            <div class="flex items-center gap-2">${dataStatusBadge(item, true)}</div>
-          </div>
-          ${muted ? `<div class="pt-2.5 text-xs text-zinc-500">Data ${escapeAttr(item.dataStatus)}</div>` : `<div class="space-y-2 pt-2.5 text-xs"><div class="flex items-center justify-between">${sslSignalCell(item)}<div class="flex gap-1">${entryBadge(h4?.ssl?.entryDistance, h4?.ssl?.distAtr)}${riskBadge(h4?.ssl?.riskLevel, h4?.ssl?.atrPct)}</div></div><div class="flex items-center justify-between text-[11px] text-zinc-400"><span>RSI <b>${h4 ? h4.rsi.toFixed(1) : '—'}</b> • RVOL <b>${h4 ? h4.rvol.toFixed(2) + 'x' : '—'}</b></span><div>1D: ${regimeBadge(d1?.regime)}</div></div><div>${renderTriggers(h4?.triggers, h4?.bullOB, h4?.sqzStatus)}</div></div>`}
-        </div>`;
+        const muted = isScoreMuted(item);
+        const h4 = item.h4, d1 = item.d1;
+        const slPrice = item.price !== null && item.price !== undefined ? item.price * (1 - SL_PERCENT) : null;
+        return `
+          <div onclick="openModal('${escapeAttr(item.symbol)}')" class="rounded-2xl bg-cardbg border ${item.buyEval?.ready ? 'border-sky-500/50' : 'border-borderdim'} p-3.5 active:scale-[0.99] transition-all cursor-pointer">
+            <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-borderdim/70">
+              <div>
+                <div class="text-base font-extrabold text-white tracking-tight">${pair}</div>
+                <div class="text-xs text-zinc-400 tabular-nums font-medium">${formatPrice(item.price)} <span class="text-rose-400/90 ml-1.5 font-semibold">SL: ${formatPrice(slPrice)}</span></div>
+              </div>
+              <div class="flex items-center gap-2">
+                ${dataStatusBadge(item, true)}
+                ${canRemove ? `<button onclick="removeCoin('${escapeAttr(item.symbol)}', event)" class="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10" aria-label="Hapus"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>` : ''}
+              </div>
+            </div>
+            ${muted
+              ? `<div class="pt-2.5 text-xs text-zinc-500">Data ${escapeAttr(item.dataStatus)} — ${escapeAttr(item.errorMsg || 'Skor dinonaktifkan')}</div>`
+              : `<div class="space-y-2 pt-2.5 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    ${sslSignalCell(item)}
+                    <div class="flex items-center gap-1">${entryBadge(h4?.ssl?.entryDistance, h4?.ssl?.distAtr)}${riskBadge(h4?.ssl?.riskLevel, h4?.ssl?.atrPct)}</div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 text-[11px] text-zinc-400">
+                    <span>RSI <b class="${(h4?.rsi ?? 50) >= 70 ? 'text-rose-400' : 'text-zinc-200'}">${h4 ? h4.rsi.toFixed(1) : '—'}</b> • RVOL <b class="${(h4?.rvol ?? 0) >= 1.5 ? 'text-yellow-300' : ((h4?.rvol ?? 0) >= 1.0 ? 'text-sky-300' : 'text-zinc-300')}">${h4 ? h4.rvol.toFixed(2) + 'x' : '—'}</b></span>
+                    <div class="flex items-center gap-1">1D: ${regimeBadge(d1?.regime)}</div>
+                  </div>
+                  <div class="flex flex-wrap gap-1">${renderTriggers(h4?.triggers, h4?.bullOB, h4?.sqzStatus)}</div>
+                </div>`}
+          </div>`;
       }).join('');
+
       desktopBody.innerHTML = rows.map(item => {
         const pair = `${escapeAttr(item.symbol.slice(0, -4))}<span class="text-zinc-500 text-xs">/USDT</span>`;
-        const muted = isScoreMuted(item), h4 = item.h4, d1 = item.d1, slPrice = item.price !== null && item.price !== undefined ? item.price * (1 - SL_PERCENT) : null;
+        const muted = isScoreMuted(item);
+        const h4 = item.h4, d1 = item.d1;
+        const slPrice = item.price !== null && item.price !== undefined ? item.price * (1 - SL_PERCENT) : null;
         const d1ScoreCls = (!muted && d1) ? scoreColorClass(d1.trendscore) : 'text-zinc-500 bg-bgbase border-borderdim';
         const rvolCls = h4 ? (h4.rvol >= 1.5 ? 'text-yellow-300' : (h4.rvol >= 1.0 ? 'text-sky-300' : 'text-zinc-400')) : 'text-zinc-500';
         const rsiCls = h4 ? (h4.rsi >= 70 ? 'text-rose-400' : (h4.rsi <= 30 ? 'text-sky-300' : 'text-zinc-200')) : 'text-zinc-500';
-        return `<tr onclick="openModal('${escapeAttr(item.symbol)}')" class="hover:bg-cardhover transition-colors cursor-pointer ${item.buyEval?.ready && !muted ? 'bg-sky-500/[0.04]' : ''}">
-          <td class="py-3 px-4"><div class="font-extrabold text-white">${pair}</div><div class="text-xs text-zinc-400 tabular-nums">${formatPrice(item.price)}</div></td>
-          <td class="py-3 px-3 text-right"><div class="text-xs font-bold text-rose-400 tabular-nums">${formatPrice(slPrice)}</div><div class="text-[9px] text-zinc-500">Catastrophe</div></td>
-          <td class="py-3 px-3 text-center">${dataStatusBadge(item, true)}</td>
-          <td class="py-3 px-3 border-l border-borderdim/70">${muted ? `<span class="text-[10px] text-zinc-500">MUTED</span>` : sslSignalCell(item)}</td>
-          <td class="py-3 px-3 text-center">${muted || !h4 ? '—' : `<div class="inline-flex items-center gap-1">${entryBadge(h4.ssl.entryDistance, h4.ssl.distAtr)}${riskBadge(h4.ssl.riskLevel, h4.ssl.atrPct)}</div>`}</td>
-          <td class="py-3 px-3 text-center tabular-nums text-xs">${muted || !h4 ? '—' : `<span class="font-bold ${rsiCls}">${h4.rsi.toFixed(1)}</span> / <span class="font-semibold ${rvolCls}">${h4.rvol.toFixed(2)}x</span>`}</td>
-          <td class="py-3 px-3">${muted || !h4 ? '—' : renderTriggers(h4.triggers, h4.bullOB, h4.sqzStatus)}</td>
-          <td class="py-3 px-3 border-l border-borderdim/70">${muted || !d1 ? '—' : `<div class="inline-flex items-center gap-1.5">${regimeBadge(d1.regime)}<span class="px-2 py-0.5 rounded-lg border font-extrabold tabular-nums text-[11px] ${d1ScoreCls}">${d1.trendscore}</span></div>`}</td>
-          <td class="py-3 px-3 text-right">${canRemove ? `<button onclick="removeCoin('${escapeAttr(item.symbol)}', event)" class="px-2 py-1 rounded-lg text-xs text-zinc-500 hover:text-rose-400 cursor-pointer">Hapus</button>` : `<span class="text-[11px] text-zinc-600">Detail &rarr;</span>`}</td>
-        </tr>`;
+
+        return `
+          <tr onclick="openModal('${escapeAttr(item.symbol)}')" class="hover:bg-cardhover transition-colors cursor-pointer ${item.buyEval?.ready && !muted ? 'bg-sky-500/[0.04]' : ''}">
+            <td class="py-3 px-4"><div class="font-extrabold text-white">${pair}</div><div class="text-xs text-zinc-400 tabular-nums">${formatPrice(item.price)}</div></td>
+            <td class="py-3 px-3 text-right"><div class="text-xs font-bold text-rose-400 tabular-nums">${formatPrice(slPrice)}</div><div class="text-[9px] text-zinc-500">Catastrophe</div></td>
+            <td class="py-3 px-3 text-center">${dataStatusBadge(item, true)}</td>
+            <td class="py-3 px-3 border-l border-borderdim/70">${muted ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold border border-zinc-700 text-zinc-500">MUTED</span>` : sslSignalCell(item)}</td>
+            <td class="py-3 px-3 text-center">${muted || !h4 ? '—' : `<div class="inline-flex items-center gap-1">${entryBadge(h4.ssl.entryDistance, h4.ssl.distAtr)}${riskBadge(h4.ssl.riskLevel, h4.ssl.atrPct)}</div>`}</td>
+            <td class="py-3 px-3 text-center tabular-nums text-xs">${muted || !h4 ? '—' : `<span class="font-bold ${rsiCls}">${h4.rsi.toFixed(1)}</span> <span class="text-zinc-600">/</span> <span class="font-semibold ${rvolCls}">${h4.rvol.toFixed(2)}x</span>`}</td>
+            <td class="py-3 px-3">${muted || !h4 ? `<span class="text-zinc-600 text-xs">—</span>` : renderTriggers(h4.triggers, h4.bullOB, h4.sqzStatus)}</td>
+            <td class="py-3 px-3 border-l border-borderdim/70">${muted || !d1 ? '—' : `<div class="inline-flex items-center gap-1.5">${regimeBadge(d1.regime)}<span class="px-2 py-0.5 rounded-lg border font-extrabold tabular-nums text-[11px] ${d1ScoreCls}">${d1.trendscore}</span></div>`}</td>
+            <td class="py-3 px-3 text-right">${canRemove ? `<button onclick="removeCoin('${escapeAttr(item.symbol)}', event)" class="px-2 py-1 rounded-lg text-xs text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer">Hapus</button>` : `<span class="text-[11px] text-zinc-600">Detail &rarr;</span>`}</td>
+          </tr>`;
       }).join('');
     }
 
-    function renderModalTfColumn(title, tf) {
-      if (!tf) return `<div class="rounded-2xl bg-bgbase border border-borderdim p-4 text-sm text-rose-400">Data ${title} gagal dimuat.</div>`;
-      const ssl = tf.ssl, ob = tf.bullOB;
-      const obHtml = ob ? `<div class="rounded-xl bg-sky-500/10 border border-sky-500/25 px-3 py-2 text-xs"><b class="text-sky-300">Bullish OB (${ob.status}, RVOL ${ob.rvol.toFixed(2)}x):</b> ${formatPrice(ob.low)} – ${formatPrice(ob.high)}</div>` : `<div class="rounded-xl bg-cardbg border border-borderdim px-3 py-2 text-[11px] text-zinc-500">Tidak ada Bullish OB valid (50 candle).</div>`;
-      return `<div class="rounded-2xl bg-bgbase border border-borderdim p-4 space-y-3">
-        <div class="flex items-center justify-between pb-2 border-b border-borderdim"><h3 class="text-sm font-extrabold text-white">${title}</h3><div class="flex items-center gap-1.5">${regimeBadge(tf.regime)}<span class="px-2 py-0.5 rounded-lg border text-xs font-extrabold ${scoreColorClass(tf.trendscore)}">${tf.trendscore}</span></div></div>
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <div class="rounded-xl bg-cardbg border border-borderdim p-2"><div class="text-[10px] text-zinc-500">SSL Exit (HMA 15)</div><div class="font-bold ${ssl.sslIsBuy ? 'text-sky-300' : 'text-rose-400'}">${formatPrice(ssl.sslExit)} (${ssl.sslIsBuy ? 'BUY' : 'SELL'})</div></div>
-          <div class="rounded-xl bg-cardbg border border-borderdim p-2"><div class="text-[10px] text-zinc-500">CM MA 9 (SMA 9)</div><div class="font-bold ${ssl.cmUp ? 'text-lime-400' : 'text-rose-400'}">${formatPrice(ssl.cmMa9)} (${ssl.cmUp ? 'Hijau' : 'Merah'})</div></div>
-          <div class="rounded-xl bg-cardbg border border-borderdim p-2"><div class="text-[10px] text-zinc-500">Entry Distance</div><div class="font-bold flex items-center gap-1 mt-0.5">${entryBadge(ssl.entryDistance, ssl.distAtr)} <span class="text-zinc-400 text-[10px]">${ssl.distAtr !== null ? ssl.distAtr.toFixed(2) + ' ATR' : '—'}</span></div></div>
-          <div class="rounded-xl bg-cardbg border border-borderdim p-2"><div class="text-[10px] text-zinc-500">Risk Level</div><div class="font-bold flex items-center gap-1 mt-0.5">${riskBadge(ssl.riskLevel, ssl.atrPct)} <span class="text-zinc-400 text-[10px]">${ssl.atrPct !== null ? Math.round(ssl.atrPct) + '%ile' : '—'}</span></div></div>
-        </div>
-        ${obHtml}
-      </div>`;
+    // =========================================================================
+    // DETAIL MODAL (4H SSL + 1D REGIME)
+    // =========================================================================
+    function renderModalTfColumn(title, tf, isPrimary) {
+      if (!tf) return `<div class="rounded-2xl bg-bgbase border border-borderdim p-4 text-sm text-rose-400">Data ${title} gagal dimuat atau dibatalkan.</div>`;
+      const ssl = tf.ssl;
+      const scoreCls = scoreColorClass(tf.trendscore);
+      const ob = tf.bullOB;
+      const obHtml = ob
+        ? `<div class="rounded-xl bg-sky-500/10 border border-sky-500/25 px-3 py-2.5 text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-sky-300">Bullish OB — ${ob.status.toUpperCase()}${ob.hasFvg ? ' + FVG' : ''} (RVOL ${ob.rvol ? ob.rvol.toFixed(2) + 'x' : '—'})</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${ob.isNear ? 'bg-sky-500/25 text-sky-200' : 'bg-bgbase text-zinc-400'}">${ob.inZone ? 'DI ZONA' : (ob.distPct > 0 ? `+${ob.distPct.toFixed(1)}%` : `${ob.distPct.toFixed(1)}%`)}</span>
+            </div>
+            <div class="flex items-center justify-between text-zinc-200 tabular-nums"><span>Zona Entry:</span><span class="font-bold">${formatPrice(ob.low)} – ${formatPrice(ob.high)}</span></div>
+          </div>`
+        : `<div class="rounded-xl bg-cardbg border border-borderdim px-3 py-2 text-[11px] text-zinc-500">Tidak ada Bullish OB valid (50 candle).</div>`;
+
+      return `
+        <div class="rounded-2xl bg-bgbase border border-borderdim p-4 space-y-3.5">
+          <div class="flex items-center justify-between pb-2.5 border-b border-borderdim gap-2 flex-wrap">
+            <h3 class="text-sm font-extrabold text-white">${title}</h3>
+            <div class="flex items-center gap-1.5">
+              ${regimeBadge(tf.regime)}
+              <span class="px-2 py-0.5 rounded-lg border text-xs font-extrabold tabular-nums ${scoreCls}">${tf.trendscore}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="rounded-xl bg-cardbg border border-borderdim p-2.5">
+              <div class="text-[10px] text-zinc-500">SSL Exit (HMA 15)</div>
+              <div class="font-bold tabular-nums ${ssl.sslIsBuy ? 'text-sky-300' : 'text-rose-400'}">${formatPrice(ssl.sslExit)} (${ssl.sslIsBuy ? 'BUY' : 'SELL'})</div>
+            </div>
+            <div class="rounded-xl bg-cardbg border border-borderdim p-2.5">
+              <div class="text-[10px] text-zinc-500">CM MA 9 (SMA 9)</div>
+              <div class="font-bold tabular-nums ${ssl.cmUp ? 'text-lime-400' : 'text-rose-400'}">${formatPrice(ssl.cmMa9)} (${ssl.cmUp ? 'Hijau' : 'Merah'})</div>
+            </div>
+            <div class="rounded-xl bg-cardbg border border-borderdim p-2.5">
+              <div class="text-[10px] text-zinc-500">Entry Distance (Display Only)</div>
+              <div class="font-bold flex items-center gap-1.5 mt-0.5">${entryBadge(ssl.entryDistance, ssl.distAtr)} <span class="text-zinc-400 tabular-nums text-[10px]">${ssl.distAtr !== null ? ssl.distAtr.toFixed(2) + ' ATR' : '—'}</span></div>
+            </div>
+            <div class="rounded-xl bg-cardbg border border-borderdim p-2.5">
+              <div class="text-[10px] text-zinc-500">Risk Level (Display Only)</div>
+              <div class="font-bold flex items-center gap-1.5 mt-0.5">${riskBadge(ssl.riskLevel, ssl.atrPct)} <span class="text-zinc-400 tabular-nums text-[10px]">${ssl.atrPct !== null ? Math.round(ssl.atrPct) + '%ile' : '—'}</span></div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-cardbg border border-borderdim px-3 py-2 text-xs grid grid-cols-2 gap-y-1.5 tabular-nums">
+            <div class="text-zinc-400">S/R (20 bar)</div><div class="text-right font-semibold text-white">${formatPrice(tf.sup20)} / ${formatPrice(tf.res20)}</div>
+            <div class="text-zinc-400">MACD Hist</div><div class="text-right font-semibold ${tf.macdHist >= 0 ? 'text-sky-300' : 'text-rose-400'}">${tf.macdHist >= 0 ? '+' : ''}${tf.macdHist.toFixed(5)}</div>
+            <div class="text-zinc-400">RSI (14) / RVOL</div><div class="text-right font-semibold text-white">${tf.rsi.toFixed(1)} / ${tf.rvol.toFixed(2)}x</div>
+            <div class="text-zinc-400">SQZ Status</div><div class="text-right font-bold ${tf.sqzStatus === 'REL UP' ? 'text-sky-300' : (tf.sqzStatus === 'SQZ ON' ? 'text-amber-300' : 'text-zinc-400')}">${tf.sqzStatus}</div>
+          </div>
+
+          ${obHtml}
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5"><span class="text-[11px] uppercase tracking-wider font-bold text-zinc-400">Trendscore (6 Pilar)</span><span class="text-xs font-extrabold tabular-nums text-white">${tf.trendscore} / 100</span></div>
+            <div class="space-y-1.5">${tf.pillars.map(p => `<div><div class="flex items-center justify-between text-xs mb-0.5"><span class="font-medium text-zinc-200">${p.name}</span><span class="tabular-nums font-bold text-zinc-100">${p.score} <span class="text-zinc-500">/ ${p.max}</span></span></div><div class="w-full h-1.5 bg-cardbg rounded-full overflow-hidden"><div class="h-full bg-sky-400 rounded-full" style="width: ${(p.score / p.max) * 100}%"></div></div><div class="text-[10px] text-zinc-500">${escapeAttr(p.desc)}</div></div>`).join('')}</div>
+          </div>
+        </div>`;
     }
 
     function openModal(symbol) {
-      const item = resultsMap.get(symbol); if (!item) return;
+      const item = resultsMap.get(symbol);
+      if (!item) return;
       selectedSymbol = symbol;
+      const slPrice = item.price !== null && item.price !== undefined ? item.price * (1 - SL_PERCENT) : null;
       document.getElementById('modalTitle').textContent = `${symbol.slice(0, -4)}/USDT`;
-      document.getElementById('modalSubtitle').textContent = `Harga: ${formatPrice(item.price)} • Mode: ${item.candleMode || (useClosedCandle ? 'Closed' : 'Live')}`;
-      const buyEval = item.buyEval || { ready: false, count: 0, checks: [] };
-      const checklistHtml = buyEval.checks.length > 0 ? `<div class="rounded-2xl bg-bgbase border border-borderdim p-3.5"><div class="flex items-center justify-between mb-2"><span class="text-xs font-extrabold uppercase text-white">Checklist Syarat Wajib BUY (4H + 1D)</span><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-sky-500/20 text-sky-300">${buyEval.count}/4 PASS</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${buyEval.checks.map(c => `<div class="flex items-center justify-between px-3 py-2 rounded-xl bg-cardbg border border-borderdim text-xs"><div><div class="font-semibold text-zinc-200">${c.label}</div><div class="text-[10px] text-zinc-400">${escapeAttr(c.detail)}</div></div><span class="font-extrabold ${c.pass ? 'text-emerald-400' : 'text-rose-400'}">${c.pass ? '✓' : '✗'}</span></div>`).join('')}</div></div>` : '';
+      document.getElementById('modalSubtitle').textContent = `Harga: ${formatPrice(item.price)} • SL -12%: ${formatPrice(slPrice)} • Mode: ${item.candleMode || (useClosedCandle ? 'Closed' : 'Live')}${item.endpointUsed ? ` • ${item.endpointUsed}` : ''}`;
+
+      const badge = document.getElementById('modalDataBadge');
+      if (item.dataStatus === 'VALID' || item.dataStatus === 'OK') { badge.textContent = 'VALID ✓'; badge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'; }
+      else if (item.dataStatus === 'DATA_WARNING') { badge.textContent = `DATA WARNING (${item.errorMsg})`; badge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30'; }
+      else if (item.dataStatus === 'BLOCKED') { badge.textContent = `BLOCKED (${item.errorMsg})`; badge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30'; }
+      else if (item.dataStatus === 'PARTIAL') { badge.textContent = `PARTIAL (${item.errorMsg})`; badge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30'; }
+      else if (item.dataStatus === 'CANCELLED') { badge.textContent = 'CANCELLED'; badge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-zinc-700/40 text-zinc-300 border border-zinc-600/40'; }
+      else { badge.textContent = 'GAGAL ✗'; badge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30'; }
+
+      const buyEval = evaluateBuyReadiness(item.h4, item.d1);
+      const checklistHtml = buyEval.checks.length > 0 ? `
+        <div class="rounded-2xl bg-bgbase border ${buyEval.ready ? 'border-sky-500/40' : 'border-borderdim'} p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-white">Checklist Syarat Wajib BUY (${regimeFilter === 'pure_4h' ? 'Pure 4H' : '4H + 1D'})</span>
+            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${buyEval.ready ? 'bg-sky-400 text-bgbase' : 'bg-cardbg text-zinc-300 border border-borderdim'}">${buyEval.ready ? `ALL PASS (${buyEval.total}/${buyEval.total})` : `${buyEval.count}/${buyEval.total} PASS`}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${buyEval.checks.map(c => `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-cardbg border border-borderdim text-xs">
+              <div><div class="font-semibold text-zinc-200">${c.label}</div><div class="text-[10px] text-zinc-400">${escapeAttr(c.detail)}</div></div>
+              <span class="font-extrabold ${c.pass ? 'text-emerald-400' : 'text-rose-400'}">${c.pass ? '✓' : '✗'}</span>
+            </div>`).join('')}
+          </div>
+        </div>` : '';
+
       document.getElementById('modalRemoveBtn').classList.toggle('hidden', !watchlist.includes(symbol));
-      document.getElementById('modalBody').innerHTML = `${checklistHtml}<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${renderModalTfColumn('Timeframe 4H (Utama)', item.h4)}${renderModalTfColumn('Timeframe 1D (Konfirmasi)', item.d1)}</div>`;
+      document.getElementById('modalBody').innerHTML = `${checklistHtml}<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${renderModalTfColumn('Timeframe 4H (Utama — SSL Hybrid)', item.h4, true)}${renderModalTfColumn('Timeframe 1D (Konfirmasi Tren Besar)', item.d1, false)}</div>`;
       document.getElementById('detailModal').classList.remove('hidden');
       document.body.style.overflow = 'hidden';
     }
@@ -1236,6 +1620,9 @@
     document.getElementById('detailModal').addEventListener('click', (e) => { if (e.target.id === 'detailModal') closeModal(); });
     document.getElementById('modalRemoveBtn').addEventListener('click', () => { if (selectedSymbol) { const s = selectedSymbol; closeModal(); removeCoin(s); } });
 
+    // =========================================================================
+    // EVENTS
+    // =========================================================================
     function removeCoin(symbol, event) {
       if (event) event.stopPropagation();
       watchlist = watchlist.filter(s => s !== symbol); saveWatchlist();
@@ -1252,7 +1639,7 @@
       input.value = '';
       if (!watchlist.includes(sym)) { watchlist.push(sym); saveWatchlist(); }
       if (!currentPairs.includes(sym)) currentPairs.push(sym);
-      if (isScanning) { renderAll(); return; }
+      if (isScanning) { renderAll(); showToast(`${sym} ditambahkan ke Watchlist. Tunggu scan utama selesai.`, 'info'); return; }
       const mySession = ++scanSessionId;
       if (activeSessionController) activeSessionController.abort();
       activeSessionController = new AbortController();
@@ -1260,19 +1647,33 @@
       await scanSingleCoin(sym, mySession, useClosedCandle, activeSessionController.signal);
       if (mySession !== scanSessionId) return;
       activeSessionController = null; renderAll();
+      const res = resultsMap.get(sym);
+      if (res?.dataStatus === 'VALID') showToast(`${sym} ditambahkan & VALID.`, 'success');
+      else if (res?.dataStatus === 'DATA_WARNING') showToast(`${sym} ditambahkan dengan DATA WARNING: ${res.errorMsg}`, 'warn');
+      else showToast(`${sym} gagal ditarik: ${res?.errorMsg}`, 'error');
     });
 
-    document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => { pairMode = btn.dataset.mode; updateModeButtonsUI(); startScan(); }));
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => { pairMode = btn.dataset.mode; updateModeButtonsUI(); startScan(); });
+    });
     document.getElementById('minVolSelect').addEventListener('change', (e) => { minQuoteVol = Number(e.target.value) || 0; if (pairMode !== 'watchlist') startScan(); });
-    document.getElementById('regimeFilterSelect').addEventListener('change', (e) => { regimeFilter = e.target.value; renderAll(); });
-    document.querySelectorAll('.filter-chip').forEach(btn => btn.addEventListener('click', () => {
-      activeFilter = btn.dataset.filter;
-      document.querySelectorAll('.filter-chip').forEach(b => { b.className = 'filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-bgbase text-zinc-300 border-borderdim hover:border-zinc-500'; });
-      btn.className = 'filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-zinc-100 text-bgbase border-zinc-100';
+    document.getElementById('regimeFilterSelect').addEventListener('change', (e) => {
+      regimeFilter = e.target.value;
+      const chip = document.querySelector('[data-filter="ssl_buy_ready"]');
+      if (chip) chip.textContent = regimeFilter === 'pure_4h' ? 'SSL BUY Ready (2/2)' : 'SSL BUY Ready (3/3)';
       renderAll();
-    }));
+    });
+    document.querySelectorAll('.filter-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-chip').forEach(b => { b.className = 'filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-bgbase text-zinc-300 border-borderdim hover:border-zinc-500'; });
+        btn.className = 'filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer bg-zinc-100 text-bgbase border-zinc-100';
+        renderAll();
+      });
+    });
     document.getElementById('searchInput').addEventListener('input', (e) => { searchQuery = e.target.value; renderAll(); });
     document.getElementById('sortSelect').addEventListener('change', (e) => { activeSort = e.target.value; renderAll(); });
+
     window.addEventListener('DOMContentLoaded', () => { renderAll(); startScan(); });
   </script>
 </body>
